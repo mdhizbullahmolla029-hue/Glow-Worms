@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Glow Worms</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#082d63;font-family:'Baloo Da 2',sans-serif;font-weight:600;color:#fff;user-select:none}
+#stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#258bdd,#0b3f86 75%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:active{filter:brightness(1.25)}button:disabled{opacity:.5}
+.abs{position:absolute;display:flex;gap:18px;align-items:center}.col{flex-direction:column}
+.sq{width:90px;height:90px;border-radius:22px;border:5px solid #ffb52e;background:linear-gradient(#69ccff,#1668c4);box-shadow:0 7px 0 #0004;font-size:46px}
+.ic{font-size:60px;line-height:1.1;width:120px}.tag{display:block;font-size:22px;background:#102f66dd;border-radius:10px;padding:0 10px}
+.pill{background:#102f66;border-radius:40px;padding:4px 8px 4px 20px;font-size:30px;display:flex;gap:12px;align-items:center}
+.pill b{background:#2496e8;border-radius:12px;padding:0 12px}
+.btn{background:linear-gradient(#62df50,#168c26);border:4px solid #ffc13b;border-radius:16px;padding:4px 22px;box-shadow:0 6px 0 #0005;font-size:26px}
+.blue{background:linear-gradient(#5fc8f8,#1766b8)}
+.battle{font-size:68px;font-weight:800;padding:0 70px;border-radius:26px;text-shadow:0 4px #0006;animation:glow 1.6s infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 #0005,0 0 40px #9f9}}
+.logo{font-size:88px;font-weight:800;line-height:.82;text-align:center;color:#ffd23f;-webkit-text-stroke:3px #8a3b00;text-shadow:0 8px #a64b00,0 0 40px #7df}
+.reward{width:190px;display:flex;flex-direction:column;align-items:center}
+.reward svg{height:145px;animation:bob 2s ease-in-out infinite}.reward .tag{width:170px;font-size:28px}
+@keyframes bob{50%{translate:0 -10px}}
+.snow{position:absolute;top:-40px;animation:fall linear infinite;pointer-events:none;opacity:.6}@keyframes fall{to{top:750px;rotate:360deg}}
+.orn{position:absolute;top:0;width:3px;background:#d9a441}.orn:after{content:'';position:absolute;bottom:-54px;left:-27px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffc94d 40%,#c46be0)}
+.overlay{position:absolute;inset:0;background:#031433cc;display:grid;place-items:center;z-index:5}
+.panel{width:760px;max-height:680px;overflow:auto;touch-action:auto;background:linear-gradient(#2274c9,#123f85);border:6px solid #ffc13b;border-radius:30px;padding:20px;text-align:center;font-size:28px}
+.head{display:flex;justify-content:space-between;align-items:center;font-size:36px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0d2f66;border-radius:14px;padding:8px 16px;margin-top:10px;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.card{background:#0d2f66;border-radius:16px;padding:8px}
+.big{font-size:110px;animation:pop .6s}@keyframes pop{0%{scale:.2;rotate:-30deg}70%{scale:1.25}}
+input{font:inherit;padding:8px 14px;border:0;border-radius:12px;width:60%;margin:8px}
+.toast{position:absolute;left:50%;bottom:20px;translate:-50%;background:#000d;border-radius:30px;padding:8px 26px;font-size:28px;z-index:9;white-space:nowrap}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script>
+const stage=document.getElementById('stage');
+// 16:9 stage. Portrait phone হলে 90° ঘুরিয়ে দেখায়
+function fit(){const W=innerWidth,H=innerHeight,p=H>W,s=Math.min((p?H:W)/1280,(p?W:H)/720);
+stage.style.transform=`translate(-50%,-50%) rotate(${p?90:0}deg) scale(${s})`}
+addEventListener('resize',fit);fit();
+// প্রথম ট্যাপে fullscreen + landscape lock (যেখানে browser সাপোর্ট করে)
+addEventListener('click',async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}},{once:true});
+
+const SKINS=[['Sunny','#ffd02e',0],['Berry','#ff4f8b',200],['Lime','#6fdc3c',300],['Ocean','#29b6f6',400],['Grape','#a45cf0',500],['Lava','#ff6a2b',700],['Snow','#e8f0ff',900],['Shadow','#4a4f6a',1200]];
+const ITEMS={hat:['—','🎩','🎅','👑'],glasses:['—','👓','🕶️','🥽'],acc:['—','🎀','🧣','🎧'],pat:['Plain','Stripes','Dots']};
+const fresh={name:'Player',coins:500,energy:15,level:1,xp:20,skin:0,hat:0,glasses:0,acc:0,pat:0,own:[],claim:{},chest:0,opened:0,days:0,chat:['Mimi (ডেমো): হ্যালো! 👋'],sound:true,music:false,vib:true,snow:true};
+let d={...fresh};try{d={...fresh,...JSON.parse(localStorage.getItem('gw2'))}}catch(e){}
+const save=()=>{try{localStorage.setItem('gw2',JSON.stringify(d))}catch(e){}};
+let panel=null,tab='skin',ad=0,audio;
+const today=()=>new Date().toDateString(),done=k=>d.claim[k]===today();
+const left=ms=>{const s=Math.max(0,ms/1000|0),x=s/86400|0;return x?x+'d '+(s/3600%24|0)+'h':[s/3600|0,s/60%60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+const midnight=()=>new Date().setHours(24,0,0,0)-Date.now(),cycle=n=>n*864e5-Date.now()%(n*864e5);
+const btn=(t,a,c='',off)=>`<button class="btn ${c}" data-a="${a}" ${off?'disabled':''}>${t}</button>`;
+const row=(a,b)=>`<div class="row"><span>${a}</span>${b}</div>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function beep(f){try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.15)}catch(e){}}
+let note=0;setInterval(()=>d.music&&beep([262,330,392,330][note++%4]),600);
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;stage.append(t);setTimeout(()=>t.remove(),2000)}
+function give(coins,xp=10,energy=0){d.coins+=coins;d.energy+=energy;d.xp+=xp;d.level+=d.xp/100|0;d.xp%=100;save();toast(`🪙 ${coins<0?'':'+'}${coins}`+(energy?`  🍎 +${energy}`:''))}
+
+function worm(o={},w=150){const v={...d,...o},c=SKINS[v.skin][1];
+const body=[[20,66],[33,74],[49,75],[64,69],[73,54]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${11+i*2}" fill="${c}" stroke="#0005"/>`+(v.pat==1?`<circle cx="${x}" cy="${y}" r="${7+i}" fill="none" stroke="#fff9" stroke-width="3"/>`:v.pat==2?`<circle cx="${x}" cy="${y+4}" r="3" fill="#fff"/>`:'')+`<ellipse cx="${x-4}" cy="${y-6-i}" rx="5" ry="3" fill="#fff8"/>`).join('');
+const eyes=[68,88].map(x=>`<circle cx="${x}" cy="34" r="11" fill="#fff" stroke="#234"/><circle cx="${x+2}" cy="36" r="6" fill="#123"/><circle cx="${x+4}" cy="33" r="2" fill="#fff"/>`).join('');
+const t=(k,x,y,s)=>v[k]?`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${ITEMS[k][v[k]]}</text>`:'';
+return `<svg viewBox="0 0 115 98" width="${w}">${body}<circle cx="78" cy="39" r="26" fill="${c}" stroke="#0005"/>${eyes}<path d="M68 51Q79 66 91 51Z" fill="#8a1230"/>${t('glasses',78,43,32)}${t('hat',78,21,30)}${t('acc',76,75,22)}</svg>`}
+const gift=`<svg viewBox="0 0 100 100"><rect x="14" y="40" width="72" height="54" rx="8" fill="#e8262f"/><rect x="9" y="30" width="82" height="20" rx="6" fill="#ff4b4b"/><rect x="42" y="30" width="16" height="64" fill="#ffd33d"/><path d="M50 30C20 0 8 30 50 30C92 30 80 0 50 30Z" fill="#ffd33d" stroke="#c98a00" stroke-width="3"/></svg>`;
+const chest=`<svg viewBox="0 0 100 100"><rect x="8" y="18" width="84" height="76" rx="14" fill="#a9561f" stroke="#b8c2d6" stroke-width="7"/><path d="M8 48H92" stroke="#b8c2d6" stroke-width="10"/><rect x="39" y="42" width="22" height="27" rx="5" fill="#ffd33d" stroke="#8a5a00" stroke-width="3"/><circle cx="50" cy="54" r="4"/></svg>`;
+
+const EVENTS={noads:['🚫','No Ads বোনাস','বিজ্ঞাপন ছাড়াই দৈনিক বোনাস।',100],special:['⛄','স্পেশাল ইভেন্ট','স্নো ফেস্টিভ্যালে যোগ দিন।',200,11],daily:['🎁','ডেইলি রিওয়ার্ড','প্রতিদিনের উপহার।',120],ice:['🐲','আইস মনস্টার','বরফ দানবের অভিযান।',300,6],pet:['🐷','ডেইলি পেট','পেটকে খাওয়ান।',80],goal:['🎯','চ্যালেঞ্জ','মোট ৩টি গিফট খুলুন।',250]};
+const TITLES={profile:'প্রোফাইল',coin:'কয়েন শপ',energy:'এনার্জি শপ',gift:'গিফট বক্স',chest:'ট্রেজার চেস্ট',video:'রিওয়ার্ড',spin:'লাকি স্পিন',battle:'গেম মোড',shop:'ওয়ার্কশপ',rank:'লিডারবোর্ড',cal:'ক্যালেন্ডার',chat:'চ্যাট',share:'শেয়ার',set:'সেটিংস'};
+
+function body(){
+const e=EVENTS[panel];
+if(e)return `<div class="big">${e[0]}</div><p>${e[2]}</p><p>🪙 ${e[3]} | ⏳ ${left(e[4]?cycle(e[4]):midnight())}</p>${panel=='goal'?`<p>${d.opened}/3</p>`:''}${btn(done(panel)?'নেওয়া হয়েছে':'ক্লেইম','claim',0,done(panel)||(panel=='goal'&&d.opened<3))}`;
+switch(panel){
+case'profile':return worm()+`<br><input id="name" maxlength="16" value="${esc(d.name)}">${btn('সেভ','name')}`+row('Level',d.level)+row('XP',d.xp+'/100')+row('গিফট খোলা',d.opened)+row('স্কিন',d.own.filter(x=>x.startsWith('skin')).length+1+'/8');
+case'coin':return '<p>ডেমো শপ, আসল টাকা লাগে না</p>'+[100,500,1000].map(n=>row('🪙 '+n,btn('ফ্রি নিন','coins:'+n))).join('');
+case'energy':return [[5,50],[10,90],[20,160]].map(([n,c])=>row('🍎 +'+n,btn('🪙 '+c,`energy:${n}:${c}`,'',d.energy+n>20))).join('');
+case'gift':return `<div class="big">🎁</div>${btn(done('gift')?'কাল আবার আসুন':'খুলুন','gift','',done('gift'))}`;
+case'chest':{const w=d.chest-Date.now();return `<div class="big">${w>0?'🔒':'🧰'}</div>${btn(w>0?left(w):'চেস্ট খুলুন','chest','',w>0)}`}
+case'video':return `<p>ডেমো: কোনো আসল বিজ্ঞাপন নেই। ৫ সেকেন্ড অপেক্ষা করুন।</p>${ad===0?btn('▶ শুরু','adstart'):btn(ad>1?ad-1+'s':'🪙 ১০০ নিন','adtake','',ad>1)}`;
+case'spin':return `<div class="big">🎡</div>${btn(done('spin')?'কাল আবার':'Spin','spin','',done('spin'))}`;
+case'battle':return ['🐍 Classic|খাবার খেয়ে বড় হোন','🤝 Team|দল বেঁধে খেলুন','🏆 Ranked|র‍্যাংকের লড়াই','✨ Special|বিশেষ নিয়ম'].map(m=>{const[n,x]=m.split('|');return row(`${n}<br><small>${x}</small>`,btn('Play','soon'))}).join('');
+case'shop':{const list=tab=='skin'?SKINS:ITEMS[tab];return worm()+'<div>'+[['skin','Skins'],['hat','Hats'],['glasses','Glasses'],['acc','Accessories'],['pat','Patterns']].map(([k,n])=>btn(n,'tab:'+k,tab==k?'':'blue')).join(' ')+'</div><div class="grid">'+list.map((x,i)=>{const price=tab=='skin'?x[2]:i*150,own=!i||d.own.includes(tab+i),sel=d[tab]==i;return `<div class="card">${worm({[tab]:i},110)}<div>${tab=='skin'?x[0]:x}</div>${btn(sel?'✓':own?'Select':'🪙 '+price,`pick:${i}:${price}`,own?'blue':'',sel)}</div>`}).join('')+'</div>'}
+case'rank':return '<p>ডেমো র‍্যাংকিং</p>'+[['Mimi',24,9800],['Rafi',19,7600],['Nila',15,6100],[d.name,d.level,d.level*100+d.xp]].sort((a,b)=>b[2]-a[2]).map((x,i)=>row(`${i+1}. ${esc(x[0])} (Lv ${x[1]})`,x[2])).join('');
+case'cal':return '<div class="grid">'+[1,2,3,4,5,6,7].map(i=>`<div class="card">Day ${i}<br>${i<=(done('login')?(d.days-1)%7+1:d.days%7)?'✅':'🪙 '+i*50}</div>`).join('')+'</div><br>'+btn(done('login')?'আজ নেওয়া হয়েছে':'লগইন রিওয়ার্ড','login','',done('login'))+row('মিশন: একটি গিফট খুলুন',btn(done('mission')?'✓':'🪙 60','mission','',!done('gift')||done('mission')));
+case'chat':return '<p>ডেমো চ্যাট</p>'+d.chat.slice(-5).map(m=>row(esc(m),'')).join('')+'<input id="msg" placeholder="মেসেজ লিখুন">'+btn('➤','send');
+case'share':return `<input readonly value="${esc(location.href)}"><br>${btn('শেয়ার / লিংক কপি','share')}`;
+case'set':return [['sound','সাউন্ড'],['music','মিউজিক'],['vib','ভাইব্রেশন'],['snow','তুষার (গ্রাফিক্স)']].map(([k,n])=>row(n,btn(d[k]?'ON':'OFF','toggle:'+k,d[k]?'':'blue'))).join('');
+}}
+
+const snow=Array.from({length:35},(_,i)=>`<span class="snow" style="left:${i*37%100}%;font-size:${14+i%4*8}px;animation-duration:${7+i%6}s;animation-delay:-${i}s">❄</span>`).join('');
+stage.innerHTML='<div id="snow"></div><div id="hud"></div><div id="modal"></div>';
+const $=id=>document.getElementById(id);
+function home(){
+$('snow').innerHTML=d.snow?snow:'';
+const sq=(a,i)=>`<button class="sq" data-a="open:${a}">${i}</button>`;
+const ic=(a,i,t)=>`<button class="ic" data-a="open:${a}">${i}${t?`<span class="tag">${t}</span>`:''}</button>`;
+$('hud').innerHTML=[[220,130],[310,190],[980,170],[1070,80]].map(([x,h])=>`<i class="orn" style="left:${x}px;height:${h}px"></i>`).join('')+`
+<div class="abs" style="left:20px;top:16px">${sq('profile','🐛')}<button data-a="open:profile" style="text-align:left;font-size:26px">${esc(d.name)}<div style="width:200px;height:20px;background:#123;border:3px solid #fc3;border-radius:10px"><div style="width:${d.xp}%;height:100%;background:#f80"></div></div>Lv ${d.level} | ${d.xp}/100 XP</button></div>
+<div class="abs" style="right:20px;top:20px"><button class="pill" data-a="open:energy">🍎 ${d.energy}/20 <b>+</b></button><button class="pill" data-a="open:coin">🪙 ${d.coins} <b>+</b></button></div>
+<div class="abs col" style="left:14px;top:135px;gap:12px">${ic('noads','🚫','Bonus')}${ic('special','⛄',left(cycle(11)))}${ic('daily','🎁')}${ic('cal','📅')}</div>
+<div class="abs col" style="right:14px;top:105px;gap:12px">${ic('ice','🐲',left(cycle(6)))}${ic('spin','🎡',left(midnight()))}${ic('pet','🐷')}${ic('goal','🎯')}</div>
+<div class="logo" style="position:absolute;left:340px;width:600px;top:40px">GLOW<br>WORMS</div>
+<div class="abs" style="left:325px;width:630px;top:240px;justify-content:center">${[['gift',gift,'Open'],['chest',chest,d.chest>Date.now()?left(d.chest-Date.now()):'Ready'],['video',worm({},170),'▶ Video']].map(([a,i,t])=>`<button class="reward" data-a="open:${a}">${i}<span class="tag">${t}</span></button>`).join('')}</div>
+<div class="abs col" style="left:340px;width:600px;bottom:20px"><button class="btn battle" data-a="open:battle">TO BATTLE!</button><button class="btn blue" style="font-size:38px;padding:2px 70px" data-a="open:shop">Workshop</button></div>
+<div class="abs" style="left:20px;bottom:20px">${sq('rank','🏆')}${sq('cal','📅')}${sq('chat','💬')}</div>
+<div class="abs" style="right:20px;bottom:20px">${sq('share','🔗')}${sq('set','⚙️')}</div>`}
+function modal(){const old=document.querySelector('.panel'),y=old?old.scrollTop:0;
+$('modal').innerHTML=panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
+if(panel)document.querySelector('.panel').scrollTop=y}
+const render=()=>{home();modal()};
+
+stage.addEventListener('click',async ev=>{
+const el=ev.target.closest('[data-a]');if(!el)return;
+const[a,x,y]=el.dataset.a.split(':'),rnd=()=>50+10*(Math.random()*16|0);
+if(d.sound)beep(520);if(d.vib&&navigator.vibrate)navigator.vibrate(25);
+if(a=='open'){panel=x;ad=0}
+else if(a=='close')panel=null;
+else if(a=='claim'){if(!done(panel)){d.claim[panel]=today();give(EVENTS[panel][3],20)}}
+else if(a=='coins')give(+x,0);
+else if(a=='energy'){if(d.coins<+y)toast('কয়েন যথেষ্ট নয়');else give(-y,0,+x)}
+else if(a=='gift'){d.claim.gift=today();d.opened++;give(rnd(),30)}
+else if(a=='chest'){d.chest=Date.now()+108e5;give(rnd()*2,40)}
+else if(a=='spin'){d.claim.spin=today();give(rnd()*2,15)}
+else if(a=='adstart')ad=6;
+else if(a=='adtake'){ad=0;give(100)}
+else if(a=='soon')toast('গেমপ্লে পরের ধাপে তৈরি হবে');
+else if(a=='tab')tab=x;
+else if(a=='pick'){const id=tab+x;if(+x&&!d.own.includes(id)){if(d.coins<+y){toast('কয়েন যথেষ্ট নয়');return}d.coins-=+y;d.own.push(id)}d[tab]=+x}
+else if(a=='name')d.name=$('name').value.trim()||'Player';
+else if(a=='login'){d.claim.login=today();give((d.days%7+1)*50);d.days++}
+else if(a=='mission'){d.claim.mission=today();give(60)}
+else if(a=='send'){const m=$('msg').value.trim();if(m)d.chat=[...d.chat,d.name+': '+m,'Mimi (ডেমো): 😄👍'].slice(-20)}
+else if(a=='toggle')d[x]=!d[x];
+else if(a=='share'){try{if(navigator.share)await navigator.share({title:'Glow Worms',url:location.href});else{await navigator.clipboard.writeText(location.href);toast('লিংক কপি হয়েছে')}}catch(e){}return}
+save();render()});
+
+// টাইমার
+setInterval(()=>{if(ad>1){ad--;modal()}else if(panel=='chest'||EVENTS[panel])modal();if(!panel)home()},1000);
+render();
+</script>
+</body>
+</html>
