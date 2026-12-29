@@ -42,6 +42,29 @@ input{font:inherit;padding:8px 14px;border:0;border-radius:12px;width:60%;margin
 .mode .btn{width:100%;font-size:38px;margin-top:14px;border-color:#cfe0ff}
 .x2{position:absolute;top:104px;font-size:32px;font-weight:800;color:#ffd23f;text-shadow:0 3px #5a1a80,0 0 8px #5a1a80}
 .close{position:absolute;right:30px;top:24px;width:80px;height:80px;border-radius:20px;border:5px solid #cfe0ff;background:#f59a16;font-size:44px;font-weight:800}
+.pfo{position:absolute;inset:0;background:#020c2acc;z-index:5}
+.pf{position:absolute;left:260px;top:70px;width:760px;height:642px;border:7px solid #ffc928;border-radius:42px;background:radial-gradient(circle at 22% 22%,#2f9bff,#0a46c9 45%,#06298a);box-shadow:0 16px 40px #000a,inset 0 0 0 3px #7a4a00,inset 0 0 40px #5ad1ff66}
+.pfo.in .pf{animation:pfin .3s cubic-bezier(.2,1.4,.5,1)}.pfo.out{animation:pfout .2s forwards}
+@keyframes pfin{from{scale:.6;opacity:0}}@keyframes pfout{to{opacity:0;scale:.92}}
+.pf button:active{scale:.93}
+.pf-title{position:absolute;left:128px;width:490px;top:-40px;height:76px;border:5px solid #38a5ff;border-radius:28px;background:linear-gradient(#2383f0,#07399f);box-shadow:0 7px 0 #042166;font-size:42px;font-weight:800;display:flex;justify-content:center;align-items:center;gap:12px;white-space:nowrap;text-shadow:0 4px #021a55}
+.pf-title em{font-style:normal;color:#ffd52e}.pf-title i{font-style:normal;color:#ffd52e}
+.pf-crown{position:absolute;left:345px;top:-72px;width:56px;z-index:1}
+.pf-nav{position:absolute;top:12px;width:78px;height:74px;border-radius:22px;font-size:46px;font-weight:800;line-height:1;box-shadow:0 7px 0 #0005,inset 0 4px 0 #fff6}
+.pf-back{left:14px;background:linear-gradient(#3fb4ff,#0b62d6);border:4px solid #8ad4ff}.pf-x{right:14px;background:linear-gradient(#ff5a4d,#c80f16);border:4px solid #ffa59c}
+.pf-ava{position:absolute;left:100px;top:66px;width:180px;height:180px;border-radius:50%;border:9px solid #ffc928;background:#0a2b78;display:grid;place-items:center;box-shadow:0 0 0 4px #9a6200,0 0 45px 18px #6fd8ffaa}
+.pf-ava .pf-crown{left:52px;top:-48px}
+.pf-name{position:absolute;left:340px;top:74px;width:380px;height:76px;border:3px solid #4d9dff;border-radius:24px;background:#052269;display:flex;align-items:center;gap:14px;padding:0 16px;font-size:36px;font-weight:800;box-shadow:inset 0 4px 10px #0008}
+.pf-name span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pf-name svg{width:38px;flex:none}
+.pf-name input{flex:1;min-width:0;width:auto;margin:0;padding:2px 10px;font-size:30px;user-select:text}
+.pf-green{position:absolute;left:400px;top:168px;width:260px;height:64px;border-radius:18px;border:4px solid #a9ff6b;background:linear-gradient(#5fe03a,#178f12);box-shadow:0 6px 0 #0a4d08;font-size:28px;font-weight:800}
+.pf-cards{position:absolute;left:26px;right:26px;top:266px;display:grid;gap:9px}
+.pf-card{height:74px;border-radius:20px;background:linear-gradient(#082a78,#04184f);border:2px solid #2767d8;display:flex;align-items:center;gap:22px;padding:0 20px;box-shadow:0 4px 0 #0004}
+.pf-card>svg{width:62px;height:62px;flex:none}.pf-card>div{width:170px;line-height:1.05;font-size:22px}.pf-card b{display:block;font-size:34px}
+.pf-bar{flex:1;height:30px;background:#021039;border-radius:20px;overflow:hidden}.pf-bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(#ffe85a,#f5a000);transition:width .4s}
+.pf-card small{font-size:23px;white-space:nowrap}
+.pf-view{margin-left:auto;height:56px;padding:0 24px;border-radius:18px;border:3px solid #8ad4ff;background:linear-gradient(#38aaff,#0b62d6);box-shadow:0 5px 0 #043a85;font-size:26px;font-weight:800}
+.pf-foot{position:absolute;bottom:4px;width:100%;text-align:center;font-size:21px;color:#9fd4ff}
 </style>
 </head>
 <body>
@@ -49,7 +72,7 @@ input{font:inherit;padding:8px 14px;border:0;border-radius:12px;width:60%;margin
 <script>
 const stage=document.getElementById('stage');
 // 16:9 stage. Portrait phone হলে 90° ঘুরিয়ে দেখায়
-function fit(){const W=innerWidth,H=innerHeight,p=H>W,s=Math.min((p?H:W)/1280,(p?W:H)/720);
+function fit(){if(document.activeElement&&document.activeElement.id=='name')return;const W=innerWidth,H=innerHeight,p=H>W,s=Math.min((p?H:W)/1280,(p?W:H)/720);
 stage.style.transform=`translate(-50%,-50%) rotate(${p?90:0}deg) scale(${s})`}
 addEventListener('resize',fit);fit();
 // প্রথম ট্যাপে fullscreen + landscape lock (যেখানে browser সাপোর্ট করে)
@@ -90,11 +113,28 @@ const MODES=[
 ['Treasure<br>hunter','ম্যাপে লুকানো ধন খুঁজে বের করো','🕒 5 min','linear-gradient(#f0b648,#ad5f17)',art([[16,70],[84,68],[26,84],[72,84],[50,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#ffd33d" stroke="#b77900" stroke-width="3"/>`).join('')+'<path d="M50 8L84 26V66L50 84L16 66V26Z" fill="#a9561f" stroke="#5e2a08" stroke-width="3"/><path d="M16 26L50 43L84 26L50 8Z" fill="#d08236"/><path d="M50 43V84M20 33L46 76M80 33L54 76" stroke="#5e2a08" stroke-width="3"/>'),5],
 ['New Year 2027','স্নোফ্লেক জমাও আর গিফট খোলো','🕒 10 min','linear-gradient(#a9aefb,#565cc0)',art('<circle cx="50" cy="74" r="24" fill="#fff"/><circle cx="50" cy="40" r="20" fill="#fff"/><path d="M30 28Q48-8 72 24Z" fill="#e8262f"/><rect x="28" y="23" width="46" height="9" rx="4" fill="#fff" stroke="#cde"/><circle cx="72" cy="12" r="7" fill="#fff"/><circle cx="43" cy="39" r="3"/><circle cx="57" cy="39" r="3"/><path d="M50 45L76 49L50 53Z" fill="#ff8a1f"/><path d="M30 56Q50 66 70 56V65Q50 76 30 65Z" fill="#e8262f"/><rect x="56" y="62" width="12" height="28" rx="4" fill="#e8262f"/>')]];
 const modes=()=>`<div class="modes"><button class="close" data-a="close" aria-label="Close">✕</button>${MODES.map(([n,p,t,bg,a,cost])=>`<div class="mode" style="background:${bg}"><div class="badge">${a}</div>${n=='Time'?'<span class="x2">x2 Points</span>':''}<h3>${n}</h3><p>${p}</p><span class="time">${t}</span>${btn(cost?'🍎 '+cost:'Play','play:'+(cost||0))}</div>`).join('')}</div>`;
+let editing=false,draft='';
+const crown='<svg class="pf-crown" viewBox="0 0 64 48"><path d="M6 44L2 12L20 24L32 3L44 24L62 12L58 44Z" fill="#ffd52e" stroke="#a86500" stroke-width="3" stroke-linejoin="round"/></svg>';
+const icon=x=>`<svg viewBox="0 0 100 100">${x}</svg>`;
+function profile(fresh){
+const skins=1+new Set(d.own.filter(x=>x.startsWith('skin'))).size,total=(d.level-1)*100+d.xp;
+const card=(i,label,val,extra='')=>`<div class="pf-card">${i}<div>${label}<b>${val}</b></div>${extra}</div>`;
+return `<div class="pfo ${fresh?'in':''}"><section class="pf" role="dialog" aria-label="Player profile">${crown}
+<div class="pf-title"><i>★</i><span>PLAYER <em>PROFILE</em></span><i>★</i></div>
+<button class="pf-nav pf-back" data-a="close" aria-label="Back">←</button><button class="pf-nav pf-x" data-a="close" aria-label="Close">✕</button>
+<div class="pf-ava">${crown}${worm({},150)}</div>
+<div class="pf-name">${icon('<circle cx="50" cy="30" r="22" fill="#fff"/><path d="M10 92Q12 56 50 56T90 92Z" fill="#fff"/>')}${editing?`<input id="name" maxlength="16" aria-label="Player name" value="${esc(draft)}">`:`<span>${esc(d.name)}</span>`}<button data-a="edit" aria-label="Edit name">✏️</button></div>
+<button class="pf-green" data-a="${editing?'name':'edit'}">${editing?'✔ Save':'✏️ Change Name'}</button>
+<div class="pf-cards">
+${card(icon('<path d="M50 5L63 34L95 38L71 60L78 92L50 75L22 92L29 60L5 38L37 34Z" fill="#ffd52e" stroke="#e08a00" stroke-width="6" stroke-linejoin="round"/>'),'Level',d.level,`<span class="pf-bar"><i style="width:${d.xp}%"></i></span><small>${d.xp} / 100 XP</small>`)}
+${card(icon('<path d="M50 4L90 26V74L50 96L10 74V26Z" fill="#9b35e8" stroke="#dfa6ff" stroke-width="6"/><text x="50" y="64" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">XP</text>'),'Total XP',total)}
+${card(gift,'Gifts Opened',d.opened)}
+${card(icon('<path d="M32 10Q50 26 68 10L96 28L84 48L74 42V92H26V42L16 48L4 28Z" fill="#2496f0" stroke="#9fdcff" stroke-width="5" stroke-linejoin="round"/><path d="M50 40L56 53L70 55L60 65L62 79L50 72L38 79L40 65L30 55L44 53Z" fill="#fff"/>'),'Skins',skins+' / '+SKINS.length,'<button class="pf-view" data-a="skins">View Skins ❯</button>')}
+</div><div class="pf-foot">— Play • Grow • Enjoy —</div></section></div>`}
 function body(){
 const e=EVENTS[panel];
 if(e)return `<div class="big">${e[0]}</div><p>${e[2]}</p><p>🪙 ${e[3]} | ⏳ ${T(panel)}</p>${panel=='goal'?`<p>${d.opened}/3</p>`:''}${btn(done(panel)?'নেওয়া হয়েছে':'ক্লেইম','claim',0,done(panel)||(panel=='goal'&&d.opened<3))}`;
 switch(panel){
-case'profile':return worm()+`<br><input id="name" maxlength="16" value="${esc(d.name)}">${btn('সেভ','name')}`+row('Level',d.level)+row('XP',d.xp+'/100')+row('গিফট খোলা',d.opened)+row('স্কিন',d.own.filter(x=>x.startsWith('skin')).length+1+'/8');
 case'coin':return '<p>ডেমো শপ, আসল টাকা লাগে না</p>'+[100,500,1000].map(n=>row('🪙 '+n,btn('ফ্রি নিন','coins:'+n))).join('');
 case'energy':return [[5,50],[10,90],[20,160]].map(([n,c])=>row('🍎 +'+n,btn('🪙 '+c,`energy:${n}:${c}`,'',d.energy+n>20))).join('');
 case'gift':return `<div class="big">🎁</div>${btn(done('gift')?'কাল আবার আসুন':'খুলুন','gift','',done('gift'))}`;
@@ -110,6 +150,9 @@ case'share':return `<input readonly value="${esc(location.href)}"><br>${btn('শ
 case'set':return [['sound','সাউন্ড'],['music','মিউজিক'],['vib','ভাইব্রেশন'],['snow','তুষার (গ্রাফিক্স)']].map(([k,n])=>row(n,btn(d[k]?'ON':'OFF','toggle:'+k,d[k]?'':'blue'))).join('');
 }}
 
+stage.addEventListener('input',e=>{if(e.target.id=='name')draft=e.target.value});
+stage.addEventListener('keydown',e=>{if(e.target.id=='name'&&e.key=='Enter')document.querySelector('.pf-green').click()});
+stage.addEventListener('focusout',e=>{if(e.target.id=='name')setTimeout(fit,300)});
 const snow=Array.from({length:35},(_,i)=>`<span class="snow" style="left:${i*37%100}%;font-size:${14+i%4*8}px;animation-duration:${7+i%6}s;animation-delay:-${i}s">❄</span>`).join('');
 stage.innerHTML='<div id="snow"></div><div id="hud"></div><div id="modal"></div>';
 const $=id=>document.getElementById(id);
@@ -132,7 +175,8 @@ $('hud').innerHTML=[[220,130],[310,190],[980,170],[1070,80]].map(([x,h])=>`<i cl
 <div class="abs" style="right:20px;bottom:20px">${sq('share','🔗')}${sq('set','⚙️')}</div>`;
 stage.querySelectorAll('.reward svg').forEach(e=>e.style.animationDelay=-(performance.now()%2000)+'ms')}
 function modal(){const old=document.querySelector('.panel'),y=old?old.scrollTop:0;
-$('modal').innerHTML=panel=='battle'?modes():panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
+const fresh=!document.querySelector('.pfo');
+$('modal').innerHTML=panel=='profile'?profile(fresh):panel=='battle'?modes():panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
 const now=document.querySelector('.panel');if(now)now.scrollTop=y}
 const render=()=>{home();modal()};
 
@@ -140,8 +184,10 @@ stage.addEventListener('click',async ev=>{
 const el=ev.target.closest('[data-a]');if(!el)return;
 const[a,x,y]=el.dataset.a.split(':'),rnd=()=>50+10*(Math.random()*16|0);
 if(d.sound)beep(520);if(d.vib&&navigator.vibrate)navigator.vibrate(25);
-if(a=='open'){panel=x;ad=0}
-else if(a=='close')panel=null;
+if(a=='open'){panel=x;ad=0;editing=false}
+else if(a=='close'){const o=document.querySelector('.pfo');if(o){o.classList.add('out');setTimeout(()=>{panel=null;editing=false;render()},200);return}panel=null}
+else if(a=='edit'){editing=true;draft=d.name;render();$('name').focus();return}
+else if(a=='skins'){panel='shop';tab='skin';editing=false}
 else if(a=='claim'){if(!done(panel)){d.claim[panel]=today();give(EVENTS[panel][3],20)}}
 else if(a=='coins')give(+x,0);
 else if(a=='energy'){if(d.coins<+y)toast('কয়েন যথেষ্ট নয়');else give(-y,0,+x)}
@@ -153,7 +199,7 @@ else if(a=='adtake'){ad=0;give(100)}
 else if(a=='play'){if(d.energy<+x){toast('এনার্জি যথেষ্ট নয়');return}d.energy-=+x;toast('গেমপ্লে পরের ধাপে তৈরি হবে')}
 else if(a=='tab')tab=x;
 else if(a=='pick'){const id=tab+x;if(+x&&!d.own.includes(id)){if(d.coins<+y){toast('কয়েন যথেষ্ট নয়');return}d.coins-=+y;d.own.push(id)}d[tab]=+x}
-else if(a=='name')d.name=$('name').value.trim()||'Player';
+else if(a=='name'){d.name=$('name').value.trim()||d.name;editing=false}
 else if(a=='login'){d.claim.login=today();give((d.days%7+1)*50);d.days++}
 else if(a=='mission'){d.claim.mission=today();give(60)}
 else if(a=='send'){const m=$('msg').value.trim();if(m)d.chat=[...d.chat,d.name+': '+m,'Mimi (ডেমো): 😄👍'].slice(-20)}
