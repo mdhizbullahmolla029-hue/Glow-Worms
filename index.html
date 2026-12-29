@@ -22,8 +22,8 @@ button:active{filter:brightness(1.25)}button:disabled{opacity:.5}
 @keyframes glow{50%{box-shadow:0 6px 0 #0005,0 0 40px #9f9}}
 .logo{font-size:88px;font-weight:800;line-height:.82;text-align:center;color:#ffd23f;-webkit-text-stroke:3px #8a3b00;text-shadow:0 8px #a64b00,0 0 40px #7df}
 .reward{width:190px;display:flex;flex-direction:column;align-items:center}
-.reward svg{height:145px;animation:bob 2s ease-in-out infinite}.reward .tag{width:170px;font-size:28px}
-@keyframes bob{50%{translate:0 -10px}}
+.reward svg{height:145px;animation:bob 1s ease-in-out infinite alternate}.reward .tag{width:170px;font-size:28px}
+@keyframes bob{from{translate:0 0}to{translate:0 -10px}}
 .snow{position:absolute;top:-40px;animation:fall linear infinite;pointer-events:none;opacity:.6}@keyframes fall{to{top:750px;rotate:360deg}}
 .orn{position:absolute;top:0;width:3px;background:#d9a441}.orn:after{content:'';position:absolute;bottom:-54px;left:-27px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffc94d 40%,#c46be0)}
 .overlay{position:absolute;inset:0;background:#031433cc;display:grid;place-items:center;z-index:5}
@@ -77,13 +77,13 @@ const TITLES={profile:'প্রোফাইল',coin:'কয়েন শপ',e
 
 function body(){
 const e=EVENTS[panel];
-if(e)return `<div class="big">${e[0]}</div><p>${e[2]}</p><p>🪙 ${e[3]} | ⏳ ${left(e[4]?cycle(e[4]):midnight())}</p>${panel=='goal'?`<p>${d.opened}/3</p>`:''}${btn(done(panel)?'নেওয়া হয়েছে':'ক্লেইম','claim',0,done(panel)||(panel=='goal'&&d.opened<3))}`;
+if(e)return `<div class="big">${e[0]}</div><p>${e[2]}</p><p>🪙 ${e[3]} | ⏳ ${T(panel)}</p>${panel=='goal'?`<p>${d.opened}/3</p>`:''}${btn(done(panel)?'নেওয়া হয়েছে':'ক্লেইম','claim',0,done(panel)||(panel=='goal'&&d.opened<3))}`;
 switch(panel){
 case'profile':return worm()+`<br><input id="name" maxlength="16" value="${esc(d.name)}">${btn('সেভ','name')}`+row('Level',d.level)+row('XP',d.xp+'/100')+row('গিফট খোলা',d.opened)+row('স্কিন',d.own.filter(x=>x.startsWith('skin')).length+1+'/8');
 case'coin':return '<p>ডেমো শপ, আসল টাকা লাগে না</p>'+[100,500,1000].map(n=>row('🪙 '+n,btn('ফ্রি নিন','coins:'+n))).join('');
 case'energy':return [[5,50],[10,90],[20,160]].map(([n,c])=>row('🍎 +'+n,btn('🪙 '+c,`energy:${n}:${c}`,'',d.energy+n>20))).join('');
 case'gift':return `<div class="big">🎁</div>${btn(done('gift')?'কাল আবার আসুন':'খুলুন','gift','',done('gift'))}`;
-case'chest':{const w=d.chest-Date.now();return `<div class="big">${w>0?'🔒':'🧰'}</div>${btn(w>0?left(w):'চেস্ট খুলুন','chest','',w>0)}`}
+case'chest':{const w=d.chest-Date.now();return `<div class="big">${w>0?'🔒':'🧰'}</div>${btn(w>0?T('chest'):'চেস্ট খুলুন','chest','',w>0)}`}
 case'video':return `<p>ডেমো: কোনো আসল বিজ্ঞাপন নেই। ৫ সেকেন্ড অপেক্ষা করুন।</p>${ad===0?btn('▶ শুরু','adstart'):btn(ad>1?ad-1+'s':'🪙 ১০০ নিন','adtake','',ad>1)}`;
 case'spin':return `<div class="big">🎡</div>${btn(done('spin')?'কাল আবার':'Spin','spin','',done('spin'))}`;
 case'battle':return ['🐍 Classic|খাবার খেয়ে বড় হোন','🤝 Team|দল বেঁধে খেলুন','🏆 Ranked|র‍্যাংকের লড়াই','✨ Special|বিশেষ নিয়ম'].map(m=>{const[n,x]=m.split('|');return row(`${n}<br><small>${x}</small>`,btn('Play','soon'))}).join('');
@@ -98,20 +98,24 @@ case'set':return [['sound','সাউন্ড'],['music','মিউজিক'],
 const snow=Array.from({length:35},(_,i)=>`<span class="snow" style="left:${i*37%100}%;font-size:${14+i%4*8}px;animation-duration:${7+i%6}s;animation-delay:-${i}s">❄</span>`).join('');
 stage.innerHTML='<div id="snow"></div><div id="hud"></div><div id="modal"></div>';
 const $=id=>document.getElementById(id);
+let snowOn,locked=d.chest>Date.now();
+const timer=k=>k=='chest'?(d.chest>Date.now()?left(d.chest-Date.now()):'Ready'):left(k=='special'?cycle(11):k=='ice'?cycle(6):midnight());
+const T=k=>`<span data-t="${k}">${timer(k)}</span>`;
 function home(){
-$('snow').innerHTML=d.snow?snow:'';
+if(snowOn!==d.snow){snowOn=d.snow;$('snow').innerHTML=snowOn?snow:''}
 const sq=(a,i)=>`<button class="sq" data-a="open:${a}">${i}</button>`;
 const ic=(a,i,t)=>`<button class="ic" data-a="open:${a}">${i}${t?`<span class="tag">${t}</span>`:''}</button>`;
 $('hud').innerHTML=[[220,130],[310,190],[980,170],[1070,80]].map(([x,h])=>`<i class="orn" style="left:${x}px;height:${h}px"></i>`).join('')+`
 <div class="abs" style="left:20px;top:16px">${sq('profile','🐛')}<button data-a="open:profile" style="text-align:left;font-size:26px">${esc(d.name)}<div style="width:200px;height:20px;background:#123;border:3px solid #fc3;border-radius:10px"><div style="width:${d.xp}%;height:100%;background:#f80"></div></div>Lv ${d.level} | ${d.xp}/100 XP</button></div>
 <div class="abs" style="right:20px;top:20px"><button class="pill" data-a="open:energy">🍎 ${d.energy}/20 <b>+</b></button><button class="pill" data-a="open:coin">🪙 ${d.coins} <b>+</b></button></div>
-<div class="abs col" style="left:14px;top:135px;gap:12px">${ic('noads','🚫','Bonus')}${ic('special','⛄',left(cycle(11)))}${ic('daily','🎁')}${ic('cal','📅')}</div>
-<div class="abs col" style="right:14px;top:105px;gap:12px">${ic('ice','🐲',left(cycle(6)))}${ic('spin','🎡',left(midnight()))}${ic('pet','🐷')}${ic('goal','🎯')}</div>
+<div class="abs col" style="left:14px;top:135px;gap:12px">${ic('noads','🚫','Bonus')}${ic('special','⛄',T('special'))}${ic('daily','🎁')}${ic('cal','📅')}</div>
+<div class="abs col" style="right:14px;top:105px;gap:12px">${ic('ice','🐲',T('ice'))}${ic('spin','🎡',T('spin'))}${ic('pet','🐷')}${ic('goal','🎯')}</div>
 <div class="logo" style="position:absolute;left:340px;width:600px;top:40px">GLOW<br>WORMS</div>
-<div class="abs" style="left:325px;width:630px;top:240px;justify-content:center">${[['gift',gift,'Open'],['chest',chest,d.chest>Date.now()?left(d.chest-Date.now()):'Ready'],['video',worm({},170),'▶ Video']].map(([a,i,t])=>`<button class="reward" data-a="open:${a}">${i}<span class="tag">${t}</span></button>`).join('')}</div>
+<div class="abs" style="left:325px;width:630px;top:240px;justify-content:center">${[['gift',gift,'Open'],['chest',chest,T('chest')],['video',worm({},170),'▶ Video']].map(([a,i,t])=>`<button class="reward" data-a="open:${a}">${i}<span class="tag">${t}</span></button>`).join('')}</div>
 <div class="abs col" style="left:340px;width:600px;bottom:20px"><button class="btn battle" data-a="open:battle">TO BATTLE!</button><button class="btn blue" style="font-size:38px;padding:2px 70px" data-a="open:shop">Workshop</button></div>
 <div class="abs" style="left:20px;bottom:20px">${sq('rank','🏆')}${sq('cal','📅')}${sq('chat','💬')}</div>
-<div class="abs" style="right:20px;bottom:20px">${sq('share','🔗')}${sq('set','⚙️')}</div>`}
+<div class="abs" style="right:20px;bottom:20px">${sq('share','🔗')}${sq('set','⚙️')}</div>`;
+stage.querySelectorAll('.reward svg').forEach(e=>e.style.animationDelay=-(performance.now()%2000)+'ms')}
 function modal(){const old=document.querySelector('.panel'),y=old?old.scrollTop:0;
 $('modal').innerHTML=panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
 if(panel)document.querySelector('.panel').scrollTop=y}
@@ -143,7 +147,10 @@ else if(a=='share'){try{if(navigator.share)await navigator.share({title:'Glow Wo
 save();render()});
 
 // টাইমার
-setInterval(()=>{if(ad>1){ad--;modal()}else if(panel=='chest'||EVENTS[panel])modal();if(!panel)home()},1000);
+setInterval(()=>{if(ad>1){ad--;modal()}
+stage.querySelectorAll('[data-t]').forEach(e=>e.textContent=timer(e.dataset.t));
+if(locked&&d.chest<=Date.now())render();
+locked=d.chest>Date.now()},1000);
 render();
 </script>
 </body>
