@@ -65,6 +65,14 @@ input{font:inherit;padding:8px 14px;border:0;border-radius:12px;width:60%;margin
 .pf-card small{font-size:23px;white-space:nowrap}
 .pf-view{margin-left:auto;height:56px;padding:0 24px;border-radius:18px;border:3px solid #8ad4ff;background:linear-gradient(#38aaff,#0b62d6);box-shadow:0 5px 0 #043a85;font-size:26px;font-weight:800}
 .pf-foot{position:absolute;bottom:4px;width:100%;text-align:center;font-size:21px;color:#9fd4ff}
+#inf{position:absolute;inset:0;z-index:8;background:#041c45}#inf canvas{display:block;touch-action:none}
+#ihud{position:absolute;left:20px;top:16px;display:flex;gap:14px;font-size:30px;font-weight:800;pointer-events:none}#ihud span{background:#06235acc;border:3px solid #ffc928;border-radius:20px;padding:0 20px}
+#ipause{position:absolute;right:20px;top:16px;width:80px;height:70px;font-size:36px}
+.ipanel{position:absolute;left:340px;width:600px;top:50%;translate:0 -50%;text-align:center;font-size:28px;padding:20px 30px 26px;border:7px solid #ffc928;border-radius:36px;background:linear-gradient(#2383f0,#06298a);box-shadow:0 0 0 1000px #020c2a99}
+.ipanel h2{font-size:52px;color:#ffd52e;text-shadow:0 5px #021a55}.ibtns{display:flex;gap:16px;justify-content:center;margin-top:20px}.ibtns .btn{font-size:32px}
+#iboard{position:absolute;left:20px;top:76px;width:300px;background:#04184f99;border-radius:16px;padding:8px 12px;font-size:19px;line-height:1.35;pointer-events:none}
+#iboard h4{font-size:19px;color:#ffd52e}#iboard div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}#iboard div.me{color:#6dff5a;font-weight:800;background:#ffffff1c;border-radius:6px}
+#icoin{position:absolute;right:114px;top:20px;min-width:150px;text-align:right;font-size:32px;font-weight:800;background:#06235acc;border:3px solid #ffc928;border-radius:30px;padding:0 20px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -112,7 +120,7 @@ const MODES=[
 ['Time','সময়ের মোড। দ্বিগুণ পয়েন্ট ও কয়েন নাও','🕒 7 min','linear-gradient(#7ad0da,#2b7f8c)',art([22,42,62].map(x=>`<rect x="${x}" y="18" width="18" height="70" rx="8" fill="#e0302c" stroke="#7a1010" stroke-width="2"/>`).join('')+'<path d="M50 20Q60 0 76 14" stroke="#eee" stroke-width="4" fill="none"/><rect x="20" y="62" width="62" height="10" fill="#333"/><circle cx="51" cy="55" r="20" fill="#fff" stroke="#8fa3b8" stroke-width="5"/><path d="M51 55V41M51 55H62" stroke="#c22" stroke-width="4"/>')],
 ['Treasure<br>hunter','ম্যাপে লুকানো ধন খুঁজে বের করো','🕒 5 min','linear-gradient(#f0b648,#ad5f17)',art([[16,70],[84,68],[26,84],[72,84],[50,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#ffd33d" stroke="#b77900" stroke-width="3"/>`).join('')+'<path d="M50 8L84 26V66L50 84L16 66V26Z" fill="#a9561f" stroke="#5e2a08" stroke-width="3"/><path d="M16 26L50 43L84 26L50 8Z" fill="#d08236"/><path d="M50 43V84M20 33L46 76M80 33L54 76" stroke="#5e2a08" stroke-width="3"/>'),5],
 ['New Year 2027','স্নোফ্লেক জমাও আর গিফট খোলো','🕒 10 min','linear-gradient(#a9aefb,#565cc0)',art('<circle cx="50" cy="74" r="24" fill="#fff"/><circle cx="50" cy="40" r="20" fill="#fff"/><path d="M30 28Q48-8 72 24Z" fill="#e8262f"/><rect x="28" y="23" width="46" height="9" rx="4" fill="#fff" stroke="#cde"/><circle cx="72" cy="12" r="7" fill="#fff"/><circle cx="43" cy="39" r="3"/><circle cx="57" cy="39" r="3"/><path d="M50 45L76 49L50 53Z" fill="#ff8a1f"/><path d="M30 56Q50 66 70 56V65Q50 76 30 65Z" fill="#e8262f"/><rect x="56" y="62" width="12" height="28" rx="4" fill="#e8262f"/>')]];
-const modes=()=>`<div class="modes"><button class="close" data-a="close" aria-label="Close">✕</button>${MODES.map(([n,p,t,bg,a,cost])=>`<div class="mode" style="background:${bg}"><div class="badge">${a}</div>${n=='Time'?'<span class="x2">x2 Points</span>':''}<h3>${n}</h3><p>${p}</p><span class="time">${t}</span>${btn(cost?'🍎 '+cost:'Play','play:'+(cost||0))}</div>`).join('')}</div>`;
+const modes=()=>`<div class="modes"><button class="close" data-a="close" aria-label="Close">✕</button>${MODES.map(([n,p,t,bg,a,cost])=>`<div class="mode" style="background:${bg}"><div class="badge">${a}</div>${n=='Time'?'<span class="x2">x2 Points</span>':''}<h3>${n}</h3><p>${p}</p><span class="time">${t}</span>${btn(cost?'🍎 '+cost:'Play',n=='Infinity'?'infinity':'play:'+(cost||0))}</div>`).join('')}</div>`;
 let editing=false,draft='';
 const crown='<svg class="pf-crown" viewBox="0 0 64 48"><path d="M6 44L2 12L20 24L32 3L44 24L62 12L58 44Z" fill="#ffd52e" stroke="#a86500" stroke-width="3" stroke-linejoin="round"/></svg>';
 const icon=x=>`<svg viewBox="0 0 100 100">${x}</svg>`;
@@ -196,6 +204,7 @@ else if(a=='chest'){d.chest=Date.now()+108e5;give(rnd()*2,40)}
 else if(a=='spin'){d.claim.spin=today();give(rnd()*2,15)}
 else if(a=='adstart')ad=6;
 else if(a=='adtake'){ad=0;give(100)}
+else if(a=='infinity'){panel=null;render();startInfinity();return}
 else if(a=='play'){if(d.energy<+x){toast('এনার্জি যথেষ্ট নয়');return}d.energy-=+x;toast('গেমপ্লে পরের ধাপে তৈরি হবে')}
 else if(a=='tab')tab=x;
 else if(a=='pick'){const id=tab+x;if(+x&&!d.own.includes(id)){if(d.coins<+y){toast('কয়েন যথেষ্ট নয়');return}d.coins-=+y;d.own.push(id)}d[tab]=+x}
@@ -213,6 +222,106 @@ stage.querySelectorAll('[data-t]').forEach(e=>e.textContent=timer(e.dataset.t));
 if(locked&&d.chest<=Date.now())render();
 locked=d.chest>Date.now()},1000);
 render();
+</script>
+<script>
+// ===== INFINITY MODE =====
+const ARENA=7000,AI_COUNT=30,FOOD_COUNT=1400,COIN_COUNT=350,NAMES=['Mimi','Rafi','Nila','Tuli','Sabbir','Joy','Riya','Tanvir','Pori','Nayeem','Sumi','Arif','Lamia','Hasan','Mitu','Rakib','Sadia','Fahim','Jui','Shuvo','Ritu','Imran','Keya','Naim','Oishi','Rony','Tisha','Sakib','Moon','Bappi'],FOODS=[{xp:5,r:8,w:60},{xp:15,r:12,w:25},{xp:30,r:17,w:11},{xp:100,r:18,w:3},{xp:250,r:21,w:1}];
+let G=null,raf=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const sprite=(size,fn)=>{const c=document.createElement('canvas');c.width=c.height=size;fn(c.getContext('2d'),size/2);return c};
+function ball(g,x,y,r,col){const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(.3,col);gr.addColorStop(.8,col);gr.addColorStop(1,'#0008');g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=gr;g.fill()}
+const balls={},skinBall=c=>balls[c]||(balls[c]=sprite(96,(g,m)=>ball(g,m,m,46,c)));
+function star(g,x,y,r,n,inner){g.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?r*inner:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}
+const foodImg=[
+sprite(64,(g,m)=>ball(g,m,m,22,'#ff5fa2')),
+sprite(64,(g,m)=>{ball(g,m,m+3,24,'#e8262f');g.fillStyle='#4fce3a';g.beginPath();g.ellipse(m+9,9,12,6,-.6,0,7);g.fill()}),
+sprite(64,(g,m)=>{ball(g,m,m,28,'#d98b3a');ball(g,m,m-2,22,'#b45cf0');g.globalCompositeOperation='destination-out';g.beginPath();g.arc(m,m,8,0,7);g.fill()}),
+sprite(64,(g,m)=>{g.shadowColor='#ffe65a';g.shadowBlur=10;const gr=g.createLinearGradient(10,10,54,54);gr.addColorStop(0,'#fff6b0');gr.addColorStop(.5,'#ffc400');gr.addColorStop(1,'#c77700');g.fillStyle=gr;star(g,m,m,27,5,.5);g.fill()}),
+sprite(64,(g,m)=>{g.shadowColor='#6ff';g.shadowBlur=12;const gr=g.createLinearGradient(8,8,56,56);['#ff5fd2','#7a7bff','#35e8ff','#7dff8a'].forEach((c,i)=>gr.addColorStop(i/3,c));g.fillStyle=gr;star(g,m,m,28,6,.7);g.fill();g.fillStyle='#fff9';star(g,m-6,m-7,9,4,.3);g.fill()})];
+function newFood(x,y,type){if(type===undefined){let n=Math.random()*100;type=FOODS.findIndex(f=>(n-=f.w)<0)}return{x:x??rand(40,ARENA-40),y:y??rand(40,ARENA-40),t:type}}
+function newWorm(x,y,color,score,name){const a=rand(0,6.28),w={x,y,a,want:a,color,score,name,trail:[],seg:[],tick:0};grow(w);for(let i=200;i>0;i--)w.trail.push({x:x-Math.cos(a)*i*5,y:y-Math.sin(a)*i*5});segments(w);return w}
+function grow(w){w.n=8+Math.floor(w.score/25);w.r=Math.min(40,13+Math.floor(w.n/25)*3)}
+function segments(w){const t=w.trail,gap=w.r*.7,out=[{x:w.x,y:w.y}];let px=w.x,py=w.y,acc=0,i=t.length-1;
+while(out.length<w.n&&i>=0){const q=t[i],dist=Math.hypot(q.x-px,q.y-py);
+if(dist&&acc+dist>=gap){const f=(gap-acc)/dist;px+=(q.x-px)*f;py+=(q.y-py)*f;out.push({x:px,y:py});acc=0}else{acc+=dist;px=q.x;py=q.y;i--}}
+while(out.length<w.n)out.push(out[out.length-1]);if(i>40)t.splice(0,i-40);w.seg=out;
+let a=1e9,b=1e9,c=-1e9,e=-1e9;for(const p of out){a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x);e=Math.max(e,p.y)}w.box=[a,b,c,e]}
+// (x,y) তে অন্য কোনো ওয়ার্মের শরীর আছে কি না
+function hits(x,y,r,self){for(const o of [G.me,...G.ai]){if(o===self)continue;const d0=(r+o.r)*.8,[a,b,c,e]=o.box;if(x<a-d0||y<b-d0||x>c+d0||y>e+d0)continue;for(const p of o.seg)if((p.x-x)**2+(p.y-y)**2<d0*d0)return true}return false}
+function think(w){let best=null,bd=420**2;for(const f of G.food){const q=((f.x-w.x)**2+(f.y-w.y)**2)/(1+f.t);if(q<bd){bd=q;best=f}}
+const goal=best?Math.atan2(best.y-w.y,best.x-w.x):w.a+rand(-.6,.6);
+for(const off of [0,.45,-.45,.9,-.9,1.5,-1.5,2.3,-2.3]){const a=goal+off;
+if([40,85,140].every(L=>{const x=w.x+Math.cos(a)*(L+w.r),y=w.y+Math.sin(a)*(L+w.r);return x>60&&y>60&&x<ARENA-60&&y<ARENA-60&&!hits(x,y,w.r+6,w)})){w.want=a;return}}
+w.want=w.a+Math.PI*.8}
+function move(w,speed,dt){let diff=Math.atan2(Math.sin(w.want-w.a),Math.cos(w.want-w.a));const turn=Math.min(10,speed/(w.r*1.1))*dt;w.a+=Math.max(-turn,Math.min(turn,diff));
+w.x=Math.max(w.r,Math.min(ARENA-w.r,w.x+Math.cos(w.a)*speed*dt));w.y=Math.max(w.r,Math.min(ARENA-w.r,w.y+Math.sin(w.a)*speed*dt));
+const l=w.trail[w.trail.length-1];if(Math.hypot(w.x-l.x,w.y-l.y)>=4)w.trail.push({x:w.x,y:w.y});segments(w)}
+function eat(w){const reach=w.r+6;for(let i=G.food.length-1;i>=0;i--){const f=G.food[i],q=reach+FOODS[f.t].r;if((f.x-w.x)**2+(f.y-w.y)**2<q*q){w.score+=FOODS[f.t].xp;grow(w);G.food.splice(i,1);
+if(w===G.me){G.count++;G.pops.push({x:f.x,y:f.y,v:'+'+FOODS[f.t].xp,life:.8});if(d.sound)beep(600+f.t*120)}}}}
+function spawnAI(i){let x,y;do{x=rand(200,ARENA-200);y=rand(200,ARENA-200)}while(G.me&&Math.hypot(x-G.me.x,y-G.me.y)<900);
+const big=i<8,w=newWorm(x,y,SKINS[(i+1)%SKINS.length][1],Math.floor(big?rand(1200,3500):rand(0,700)),NAMES[i%NAMES.length]);return w}
+function update(dt){const me=G.me;
+let kx=(G.keys.has('ArrowRight')||G.keys.has('d'))-(G.keys.has('ArrowLeft')||G.keys.has('a')),ky=(G.keys.has('ArrowDown')||G.keys.has('s'))-(G.keys.has('ArrowUp')||G.keys.has('w'));
+if(kx||ky)me.want=Math.atan2(ky,kx);
+move(me,190,dt);eat(me);
+for(let i=0;i<G.ai.length;i++){const w=G.ai[i];if(--w.tick<0){w.tick=6;think(w)}move(w,150,dt);eat(w);
+if(hits(w.x,w.y,w.r*.8,w)){w.seg.forEach((p,k)=>{if(k%4==0&&G.food.length<2200)G.food.push(newFood(p.x,p.y,1))});G.ai[i]=spawnAI(i)}}
+while(G.food.length<FOOD_COUNT)G.food.push(newFood());
+for(const c of G.gold){const q=me.r+18;if((c.x-me.x)**2+(c.y-me.y)**2<q*q){G.coins++;d.coins++;c.x=rand(60,ARENA-60);c.y=rand(60,ARENA-60);if(d.sound)beep(1100)}}
+G.pops.forEach(p=>{p.life-=dt;p.y-=40*dt});G.pops=G.pops.filter(p=>p.life>0);
+if(hits(me.x,me.y,me.r*.8,me))gameOver()}
+function drawWorm(g,w,view){const me=w===G.me,r=w.r,img=skinBall(w.color),seen=p=>p.x>view[0]-r&&p.y>view[1]-r&&p.x<view[2]+r&&p.y<view[3]+r;
+for(let i=w.seg.length-1;i>=0;i--){const p=w.seg[i];if(!seen(p))continue;const q=r*(i>w.seg.length-6?.6+(w.seg.length-i)*.07:1);g.drawImage(img,p.x-q,p.y-q,q*2,q*2);
+if(me&&d.pat&&i%2==0){g.strokeStyle=g.fillStyle='#fff9';g.lineWidth=3;g.beginPath();g.arc(p.x,p.y,d.pat==1?q*.6:q*.2,0,7);d.pat==1?g.stroke():g.fill()}}
+g.save();g.translate(w.x,w.y);g.rotate(w.a);g.drawImage(img,-r*1.15,-r*1.15,r*2.3,r*2.3);
+for(const s of [-1,1]){g.fillStyle='#fff';g.beginPath();g.arc(r*.4,s*r*.48,r*.42,0,7);g.fill();g.fillStyle='#123';g.beginPath();g.arc(r*.55,s*r*.48,r*.22,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(r*.64,s*r*.42,r*.08,0,7);g.fill()}
+g.restore();
+if(me){g.textAlign='center';g.textBaseline='middle';const t=(k,dy,k2)=>{if(d[k]){g.font=r*k2+'px sans-serif';g.fillStyle='#fff';g.fillText(ITEMS[k][d[k]],w.x,w.y+dy)}};t('glasses',0,1.5);t('hat',-r*1.3,1.6);t('acc',r*1.1,1.1)}}
+function draw(){const g=G.ctx,me=G.me,z=G.z+=(Math.max(.6,1-(me.r-13)*.015)-G.z)*.05,hw=640/z,hh=360/z,view=[me.x-hw,me.y-hh,me.x+hw,me.y+hh];
+g.setTransform(1,0,0,1,0,0);g.fillStyle='#041c45';g.fillRect(0,0,1280,720);g.setTransform(z,0,0,z,640-me.x*z,360-me.y*z);
+g.fillStyle='#0d4ea3';g.fillRect(0,0,ARENA,ARENA);g.strokeStyle='#ffffff14';g.lineWidth=2;g.beginPath();
+for(let x=Math.max(0,Math.floor(view[0]/100)*100);x<=Math.min(ARENA,view[2]);x+=100){g.moveTo(x,0);g.lineTo(x,ARENA)}
+for(let y=Math.max(0,Math.floor(view[1]/100)*100);y<=Math.min(ARENA,view[3]);y+=100){g.moveTo(0,y);g.lineTo(ARENA,y)}g.stroke();
+g.strokeStyle='#ffc928';g.lineWidth=16;g.strokeRect(0,0,ARENA,ARENA);
+for(const f of G.food){if(f.x<view[0]-30||f.x>view[2]+30||f.y<view[1]-30||f.y>view[3]+30)continue;const q=FOODS[f.t].r*1.4;g.drawImage(foodImg[f.t],f.x-q,f.y-q,q*2,q*2)}
+for(const c of G.gold){if(c.x<view[0]-20||c.x>view[2]+20||c.y<view[1]-20||c.y>view[3]+20)continue;g.drawImage(coinImg,c.x-20,c.y-20,40,40)}
+G.ai.forEach(w=>drawWorm(g,w,view));drawWorm(g,me,view);
+g.font='800 24px sans-serif';g.textAlign='center';g.fillStyle='#ffe85a';G.pops.forEach(p=>g.fillText(p.v,p.x,p.y));
+g.setTransform(1,0,0,1,0,0);minimap(g);const j=G.joy;if(j){g.globalAlpha=.55;ball(g,j.x,j.y,85,'#2f7bd0');g.globalAlpha=.95;ball(g,j.x+j.dx,j.y+j.dy,36,'#ffc928');g.globalAlpha=1}}
+const coinImg=sprite(64,(g,m)=>{ball(g,m,m,28,'#ffc61a');g.strokeStyle='#b06d00';g.lineWidth=4;g.beginPath();g.arc(m,m,19,0,7);g.stroke();g.fillStyle='#8a5200';star(g,m,m,12,5,.5);g.fill()});
+function minimap(g){const S=220,x=1040,y=104,k=S/ARENA;g.fillStyle='#04184fcc';g.fillRect(x,y,S,S);g.strokeStyle='#ffc928';g.lineWidth=3;g.strokeRect(x,y,S,S);
+const dot=(w,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x+w.x*k,y+w.y*k,r,0,7);g.fill()};G.ai.forEach(w=>dot(w,w.n>60?5:3.5,'#fff'));dot(G.me,6.5,'#3dff4a');
+g.font='800 20px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('ওয়ার্ম: '+(G.ai.length+1),x+S/2,y+S+26)}
+function board(){const all=[G.me,...G.ai].sort((a,b)=>b.score-a.score),rank=all.indexOf(G.me)+1;
+const line=(w,i)=>`<div class="${w===G.me?'me':''}"><span>${i+1}. ${esc(w.name)}</span><span>${w.score}</span></div>`;
+$('iboard').innerHTML=`<h4>টপ ১০ (মোট ${all.length})</h4>`+all.slice(0,10).map(line).join('')+(rank>10?'<div>⋯</div>'+line(G.me,rank-1):'');
+if(G.rank){if(rank==1&&G.rank>1)toast('👑 আপনি এখন ১ নম্বরে!');else if(rank<=10&&G.rank>10)toast('🏆 আপনি টপ ১০-এ এসেছেন!')}G.rank=rank}
+function hud(){$('icoin').textContent='🪙 '+G.coins;if(G.t-G.boardAt>400){G.boardAt=G.t;board()}const s=`${G.me.score}|${G.me.n}|${1+Math.floor(G.me.score/500)}`;if(s===G.last)return;G.last=s;const[a,b,c]=s.split('|');$('ihud').innerHTML=`<span>🏆 ${a}</span><span>🐛 ${b}</span><span>⭐ Lv ${c}</span>`}
+function loop(t){if(!G)return;const dt=Math.min(.033,(t-(G.t||t))/1000);G.t=t;if(!G.over&&!G.paused){update(dt);hud()}draw();raf=requestAnimationFrame(loop)}
+const best=()=>{try{return{score:0,len:0,...JSON.parse(localStorage.getItem('gw_inf'))}}catch(e){return{score:0,len:0}}};
+function card(title,info,buttons){$('icard').innerHTML=`<div class="ipanel"><h2>${title}</h2>${info.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}<div class="ibtns">${buttons.map(([a,t,c])=>`<button class="btn ${c||''}" data-g="${a}">${t}</button>`).join('')}</div></div>`}
+function gameOver(){G.over=true;G.joy=null;const b=best(),s=G.me.score,n=G.me.n;try{localStorage.setItem('gw_inf',JSON.stringify({score:Math.max(b.score,s),len:Math.max(b.len,n)}))}catch(e){}
+d.xp+=Math.floor(s/20);d.level+=Math.floor(d.xp/100);d.xp%=100;save();if(d.vib&&navigator.vibrate)navigator.vibrate(200);
+card('GAME OVER',[['Final Score',s],['Final Length',n],['Food Collected',G.count],['Coins',G.coins],['Best Score',Math.max(b.score,s)],['Best Length',Math.max(b.len,n)]],[['restart','🔄 Restart'],['home','🏠 Home','blue']])}
+function pause(){if(!G||G.over)return;save();G.paused=true;G.joy=null;G.keys.clear();card('PAUSED',[],[['resume','▶ Resume'],['restart','🔄 Restart','blue'],['home','🏠 Home','blue']])}
+function stopInfinity(){save();cancelAnimationFrame(raf);G=null;$('inf')?.remove();render()}
+// স্ক্রিন ঘোরানো থাকলেও সঠিক স্থানাঙ্ক
+function point(e){const W=innerWidth,H=innerHeight,p=H>W,s=Math.min((p?H:W)/1280,(p?W:H)/720),x=(e.clientX-W/2)/s,y=(e.clientY-H/2)/s;return p?[y+640,360-x]:[x+640,y+360]}
+function startInfinity(){cancelAnimationFrame(raf);$('inf')?.remove();const el=document.createElement('div');el.id='inf';
+el.innerHTML='<canvas width="1280" height="720"></canvas><div id="ihud"></div><div id="iboard"></div><div id="icoin"></div><button id="ipause" class="btn blue" data-g="pause" aria-label="Pause">⏸</button><div id="icard"></div>';stage.append(el);
+const cv=el.querySelector('canvas');G={ctx:cv.getContext('2d'),food:[],gold:[],coins:0,rank:0,boardAt:0,ai:[],pops:[],keys:new Set(),count:0,z:1,me:null,joy:null};
+G.me=newWorm(ARENA/2,ARENA/2,SKINS[d.skin][1],0,d.name);for(let i=0;i<AI_COUNT;i++){G.ai.push(spawnAI(i))}for(let i=0;i<FOOD_COUNT;i++)G.food.push(newFood());for(let i=0;i<COIN_COUNT;i++)G.gold.push({x:rand(60,ARENA-60),y:rand(60,ARENA-60)});
+const stick=e=>{const[x,y]=point(e),j=G.joy,dx=x-j.x,dy=y-j.y,l=Math.hypot(dx,dy),k=l>70?70/l:1;j.dx=dx*k;j.dy=dy*k;if(l>8)G.me.want=Math.atan2(dy,dx)};
+cv.onpointerdown=e=>{if(!G||G.over||G.paused||e.pointerType=='mouse')return;const[x,y]=point(e);cv.setPointerCapture(e.pointerId);G.joy={id:e.pointerId,x,y,dx:0,dy:0}};
+cv.onpointermove=e=>{if(!G||G.over||G.paused)return;if(e.pointerType=='mouse'){const[x,y]=point(e);G.me.want=Math.atan2(y-360,x-640)}else if(G.joy&&G.joy.id==e.pointerId)stick(e)};
+cv.onpointerup=cv.onpointercancel=()=>{if(G&&G.joy){G.joy.x=170;G.joy.y=550;G.joy.dx=G.joy.dy=0;G.joy.id=null}};
+if(matchMedia('(pointer:coarse)').matches)G.joy={x:170,y:550,dx:0,dy:0};
+el.onclick=e=>{const a=e.target.closest('[data-g]')?.dataset.g;if(!a)return;if(a=='pause')pause();else if(a=='resume'){$('icard').innerHTML='';G.paused=false}else if(a=='restart')startInfinity();else stopInfinity()};
+raf=requestAnimationFrame(loop)}
+const key=e=>e.key.length==1?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{if(!G)return;if(e.key=='Escape'){pause();return}if(e.key.startsWith('Arrow'))e.preventDefault();G.keys.add(key(e))});
+addEventListener('keyup',e=>G&&G.keys.delete(key(e)));
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 </script>
 </body>
 </html>
