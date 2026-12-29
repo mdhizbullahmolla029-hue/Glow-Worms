@@ -34,6 +34,14 @@ button:active{filter:brightness(1.25)}button:disabled{opacity:.5}
 .big{font-size:110px;animation:pop .6s}@keyframes pop{0%{scale:.2;rotate:-30deg}70%{scale:1.25}}
 input{font:inherit;padding:8px 14px;border:0;border-radius:12px;width:60%;margin:8px}
 .toast{position:absolute;left:50%;bottom:20px;translate:-50%;background:#000d;border-radius:30px;padding:8px 26px;font-size:28px;z-index:9;white-space:nowrap}
+.modes{position:absolute;inset:0;background:#06123ae8;display:flex;justify-content:center;align-items:flex-end;gap:30px;padding-bottom:60px;z-index:5}
+.mode{width:250px;height:500px;border-radius:24px;border:5px solid #ffffff66;border-bottom-width:12px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 12px 18px;position:relative;animation:pop .35s}
+.badge{width:170px;height:190px;margin-top:-75px;background:#5b63d6;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center}.badge svg{width:145px}
+.mode h3{font-size:32px;line-height:1.1;margin-top:20px;min-height:72px;display:grid;place-items:center}.mode p{font-size:21px;line-height:1.3;min-height:84px}
+.time{background:#0003;border-radius:12px;padding:2px 24px;font-size:22px;margin-top:auto}
+.mode .btn{width:100%;font-size:38px;margin-top:14px;border-color:#cfe0ff}
+.x2{position:absolute;top:104px;font-size:32px;font-weight:800;color:#ffd23f;text-shadow:0 3px #5a1a80,0 0 8px #5a1a80}
+.close{position:absolute;right:30px;top:24px;width:80px;height:80px;border-radius:20px;border:5px solid #cfe0ff;background:#f59a16;font-size:44px;font-weight:800}
 </style>
 </head>
 <body>
@@ -75,6 +83,13 @@ const chest=`<svg viewBox="0 0 100 100"><rect x="8" y="18" width="84" height="76
 const EVENTS={noads:['🚫','No Ads বোনাস','বিজ্ঞাপন ছাড়াই দৈনিক বোনাস।',100],special:['⛄','স্পেশাল ইভেন্ট','স্নো ফেস্টিভ্যালে যোগ দিন।',200,11],daily:['🎁','ডেইলি রিওয়ার্ড','প্রতিদিনের উপহার।',120],ice:['🐲','আইস মনস্টার','বরফ দানবের অভিযান।',300,6],pet:['🐷','ডেইলি পেট','পেটকে খাওয়ান।',80],goal:['🎯','চ্যালেঞ্জ','মোট ৩টি গিফট খুলুন।',250]};
 const TITLES={profile:'প্রোফাইল',coin:'কয়েন শপ',energy:'এনার্জি শপ',gift:'গিফট বক্স',chest:'ট্রেজার চেস্ট',video:'রিওয়ার্ড',spin:'লাকি স্পিন',battle:'গেম মোড',shop:'ওয়ার্কশপ',rank:'লিডারবোর্ড',cal:'ক্যালেন্ডার',chat:'চ্যাট',share:'শেয়ার',set:'সেটিংস'};
 
+const art=x=>`<svg viewBox="0 0 100 100">${x}</svg>`;
+const MODES=[
+['Infinity','ওয়ার্মের ওজন যত পারো বাড়াও','∞','linear-gradient(#83b9f2,#2f77bd)',art([['#ffa51f','M50 52C36 40 54 26 68 36S76 74 50 80S12 66 16 42S40 12 68 16',68,16],['#a63cd0','M50 52C62 62 50 70 40 64S26 46 36 36',36,36]].map(([c,d,x,y])=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#0003" stroke-width="15" stroke-dasharray="2 7"/><circle cx="${x}" cy="${y}" r="11" fill="${c}"/>`+[x-4,x+5].map(i=>`<circle cx="${i}" cy="${y-3}" r="4.5" fill="#fff"/><circle cx="${i}" cy="${y-3}" r="2.2" fill="#123"/>`).join('')).join(''))],
+['Time','সময়ের মোড। দ্বিগুণ পয়েন্ট ও কয়েন নাও','🕒 7 min','linear-gradient(#7ad0da,#2b7f8c)',art([22,42,62].map(x=>`<rect x="${x}" y="18" width="18" height="70" rx="8" fill="#e0302c" stroke="#7a1010" stroke-width="2"/>`).join('')+'<path d="M50 20Q60 0 76 14" stroke="#eee" stroke-width="4" fill="none"/><rect x="20" y="62" width="62" height="10" fill="#333"/><circle cx="51" cy="55" r="20" fill="#fff" stroke="#8fa3b8" stroke-width="5"/><path d="M51 55V41M51 55H62" stroke="#c22" stroke-width="4"/>')],
+['Treasure<br>hunter','ম্যাপে লুকানো ধন খুঁজে বের করো','🕒 5 min','linear-gradient(#f0b648,#ad5f17)',art([[16,70],[84,68],[26,84],[72,84],[50,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#ffd33d" stroke="#b77900" stroke-width="3"/>`).join('')+'<path d="M50 8L84 26V66L50 84L16 66V26Z" fill="#a9561f" stroke="#5e2a08" stroke-width="3"/><path d="M16 26L50 43L84 26L50 8Z" fill="#d08236"/><path d="M50 43V84M20 33L46 76M80 33L54 76" stroke="#5e2a08" stroke-width="3"/>'),5],
+['New Year 2027','স্নোফ্লেক জমাও আর গিফট খোলো','🕒 10 min','linear-gradient(#a9aefb,#565cc0)',art('<circle cx="50" cy="74" r="24" fill="#fff"/><circle cx="50" cy="40" r="20" fill="#fff"/><path d="M30 28Q48-8 72 24Z" fill="#e8262f"/><rect x="28" y="23" width="46" height="9" rx="4" fill="#fff" stroke="#cde"/><circle cx="72" cy="12" r="7" fill="#fff"/><circle cx="43" cy="39" r="3"/><circle cx="57" cy="39" r="3"/><path d="M50 45L76 49L50 53Z" fill="#ff8a1f"/><path d="M30 56Q50 66 70 56V65Q50 76 30 65Z" fill="#e8262f"/><rect x="56" y="62" width="12" height="28" rx="4" fill="#e8262f"/>')]];
+const modes=()=>`<div class="modes"><button class="close" data-a="close" aria-label="Close">✕</button>${MODES.map(([n,p,t,bg,a,cost])=>`<div class="mode" style="background:${bg}"><div class="badge">${a}</div>${n=='Time'?'<span class="x2">x2 Points</span>':''}<h3>${n}</h3><p>${p}</p><span class="time">${t}</span>${btn(cost?'🍎 '+cost:'Play','play:'+(cost||0))}</div>`).join('')}</div>`;
 function body(){
 const e=EVENTS[panel];
 if(e)return `<div class="big">${e[0]}</div><p>${e[2]}</p><p>🪙 ${e[3]} | ⏳ ${T(panel)}</p>${panel=='goal'?`<p>${d.opened}/3</p>`:''}${btn(done(panel)?'নেওয়া হয়েছে':'ক্লেইম','claim',0,done(panel)||(panel=='goal'&&d.opened<3))}`;
@@ -117,8 +132,8 @@ $('hud').innerHTML=[[220,130],[310,190],[980,170],[1070,80]].map(([x,h])=>`<i cl
 <div class="abs" style="right:20px;bottom:20px">${sq('share','🔗')}${sq('set','⚙️')}</div>`;
 stage.querySelectorAll('.reward svg').forEach(e=>e.style.animationDelay=-(performance.now()%2000)+'ms')}
 function modal(){const old=document.querySelector('.panel'),y=old?old.scrollTop:0;
-$('modal').innerHTML=panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
-if(panel)document.querySelector('.panel').scrollTop=y}
+$('modal').innerHTML=panel=='battle'?modes():panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
+const now=document.querySelector('.panel');if(now)now.scrollTop=y}
 const render=()=>{home();modal()};
 
 stage.addEventListener('click',async ev=>{
@@ -135,7 +150,7 @@ else if(a=='chest'){d.chest=Date.now()+108e5;give(rnd()*2,40)}
 else if(a=='spin'){d.claim.spin=today();give(rnd()*2,15)}
 else if(a=='adstart')ad=6;
 else if(a=='adtake'){ad=0;give(100)}
-else if(a=='soon')toast('গেমপ্লে পরের ধাপে তৈরি হবে');
+else if(a=='play'){if(d.energy<+x){toast('এনার্জি যথেষ্ট নয়');return}d.energy-=+x;toast('গেমপ্লে পরের ধাপে তৈরি হবে')}
 else if(a=='tab')tab=x;
 else if(a=='pick'){const id=tab+x;if(+x&&!d.own.includes(id)){if(d.coins<+y){toast('কয়েন যথেষ্ট নয়');return}d.coins-=+y;d.own.push(id)}d[tab]=+x}
 else if(a=='name')d.name=$('name').value.trim()||'Player';
