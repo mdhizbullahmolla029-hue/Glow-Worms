@@ -345,7 +345,7 @@ if(outside(me)||hits(me.x,me.y,me.r*.8,me))gameOver()}
 const stamps={};
 function stamp(key,size,fn){if(!stamps[key]){const c=canvas2(size,size),g=c.getContext('2d');g.translate(size/2,size/2);fn(g);stamps[key]=c}return stamps[key]}
 function drawWorm(g,w,view){const me=w===G.me,r=w.r,m=r*3,[a,b,c,e]=w.box;if(c<view[0]-m||e<view[1]-m||a>view[2]+m||b>view[3]+m)return;
-const v=me?d:{},s=SKINS[w.color],cols=s[1],seg=w.seg,n=seg.length,z=G.z,ox=640-G.me.x*z,oy=360-G.me.y*z,seen=p=>p.x>view[0]-m&&p.y>view[1]-m&&p.x<view[2]+m&&p.y<view[3]+m;
+const v=me?d:w.look||{},s=SKINS[w.color],cols=s[1],seg=w.seg,n=seg.length,z=G.z,ox=640-G.me.x*z,oy=360-G.me.y*z,seen=p=>p.x>view[0]-m&&p.y>view[1]-m&&p.x<view[2]+m&&p.y<view[3]+m;
 g.setTransform(z,0,0,z,ox,oy);g.lineCap=g.lineJoin='round';if(w.boost){g.strokeStyle='#fff5';g.lineWidth=r*2.8;g.beginPath();g.moveTo(seg[0].x,seg[0].y);for(let i=2;i<n-3;i+=2)g.lineTo(seg[i].x,seg[i].y);g.stroke()}g.strokeStyle='#0005';g.lineWidth=r*2.2;g.beginPath();g.moveTo(seg[0].x+4,seg[0].y+7);for(let i=2;i<n-3;i+=2)g.lineTo(seg[i].x+4,seg[i].y+7);g.stroke();
 const at=i=>{const p=seg[i],u=seg[i>0?i-1:0],q=seg[i<n-1?i+1:i],dx=u.x-q.x,dy=u.y-q.y,l=Math.sqrt(dx*dx+dy*dy)||1,C=dx/l*z,S=dy/l*z;g.setTransform(C,S,-S,C,p.x*z+ox,p.y*z+oy);return i>n-10?r*(.6+(n-i)*.04):r};
 for(let i=n-1;i>=0;i--)if(seen(seg[i])){const q=at(i);g.drawImage(tube(cols[(i/5|0)%cols.length]),-q,-q,q*2,q*2)}
@@ -367,24 +367,25 @@ g.font='800 24px sans-serif';g.textAlign='center';g.fillStyle='#ffe85a';G.pops.f
 g.setTransform(1,0,0,1,0,0);minimap(g);}
 const coinImg=sprite(64,(g,m)=>{ball(g,m,m,28,'#ffc61a');g.strokeStyle='#b06d00';g.lineWidth=4;g.beginPath();g.arc(m,m,19,0,7);g.stroke();g.fillStyle='#8a5200';star(g,m,m,12,5,.5);g.fill()});
 function minimap(g){const S=220,x=1040,y=104,k=S/ARENA;g.fillStyle='#04184fcc';g.fillRect(x,y,S,S);g.strokeStyle='#ffc928';g.lineWidth=3;g.strokeRect(x,y,S,S);
-const dot=(w,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x+w.x*k,y+w.y*k,r,0,7);g.fill()};g.fillStyle='#fff';for(const w of G.ai){const q=w.n>60?5:3;g.fillRect(x+w.x*k-q/2,y+w.y*k-q/2,q,q)}dot(G.me,6.5,'#3dff4a');
-g.font='800 20px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('ওয়ার্ম: '+(G.ai.length+1),x+S/2,y+S+26)}
-function board(){const all=[G.me,...G.ai].sort((a,b)=>b.score-a.score),rank=all.indexOf(G.me)+1;
-const line=(w,i)=>`<div class="${w===G.me?'me':''}"><span>${i+1}. ${esc(w.name)}</span><span>${w.score}</span></div>`;
-$('iboard').innerHTML=`<h4>টপ ১০ (মোট ${all.length})</h4>`+all.slice(0,10).map(line).join('')+(rank>10?'<div>⋯</div>'+line(G.me,rank-1):'');
+const dot=(w,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x+w.x*k,y+w.y*k,r,0,7);g.fill()};g.fillStyle='#fff';for(const w of G.dots||G.ai){const q=w.n>60?5:3;g.fillRect(x+w.x*k-q/2,y+w.y*k-q/2,q,q)}dot(G.me,6.5,'#3dff4a');
+g.font='800 20px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('ওয়ার্ম: '+(G.net?G.net.total||0:G.ai.length+1),x+S/2,y+S+26)}
+function board(){const N=G.net;if(N&&!N.top)return;const all=N?null:[G.me,...G.ai].sort((a,b)=>b.score-a.score),rank=N?N.rank:all.indexOf(G.me)+1,total=N?N.total:all.length;
+const top=N?N.top:all.slice(0,10).map(w=>[w.name,w.score,w===G.me?0:1]),mine=N?N.id:0;
+const line=(name,score,i,me)=>`<div class="${me?'me':''}"><span>${i+1}. ${esc(name)}</span><span>${score}</span></div>`;
+$('iboard').innerHTML=`<h4>টপ ১০ (মোট ${total})</h4>`+top.map((t,i)=>line(t[0],t[1],i,t[2]==mine)).join('')+(rank>10?'<div>⋯</div>'+line(G.me.name,G.me.score,rank-1,true):'');
 if(G.rank){if(rank==1&&G.rank>1)toast('👑 আপনি এখন ১ নম্বরে!');else if(rank<=10&&G.rank>10)toast('🏆 আপনি টপ ১০-এ এসেছেন!')}G.rank=rank}
 function hud(){if(G.shown!==G.coins){G.shown=G.coins;$('icoin').textContent='🪙 '+G.coins}if(G.t-G.boardAt>400){G.boardAt=G.t;board()}const s=`${G.me.score}|${G.me.n}|${1+Math.floor(G.me.score/500)}`;if(s===G.last)return;G.last=s;const[a,b,c]=s.split('|');$('ihud').innerHTML=`<span>🏆 ${a}</span><span>🐛 ${b}</span><span>⭐ Lv ${c}</span>`}
-function loop(t){if(!G)return;const dt=Math.min(.05,(t-(G.t||t))/1000);G.t=t;if(!G.over&&!G.paused){update(dt);hud()}draw();raf=requestAnimationFrame(loop)}
+function loop(t){if(!G)return;const dt=Math.min(.05,(t-(G.t||t))/1000);G.t=t;if(!G.over&&(G.net?G.net.ready:!G.paused)){(G.net?netUpdate:update)(dt);hud()}draw();raf=requestAnimationFrame(loop)}
 const best=()=>{try{return{score:0,len:0,...JSON.parse(localStorage.getItem('gw_inf'))}}catch(e){return{score:0,len:0}}};
 function card(title,info,buttons){$('icard').innerHTML=`<div class="ipanel"><h2>${title}</h2>${info.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}<div class="ibtns">${buttons.map(([a,t,c])=>`<button class="btn ${c||''}" data-g="${a}">${t}</button>`).join('')}</div></div>`}
 function gameOver(){G.over=true;G.joy=null;const b=best(),s=G.me.score,n=G.me.n;try{localStorage.setItem('gw_inf',JSON.stringify({score:Math.max(b.score,s),len:Math.max(b.len,n)}))}catch(e){}
 d.xp+=Math.floor(s/20);d.level+=Math.floor(d.xp/100);d.xp%=100;save();if(d.vib&&navigator.vibrate)navigator.vibrate(200);
 card('GAME OVER',[['Final Score',s],['Final Length',n],['Food Collected',G.count],['Coins',G.coins],['Best Score',Math.max(b.score,s)],['Best Length',Math.max(b.len,n)]],[['restart','🔄 Restart'],['home','🏠 Home','blue']])}
 function pause(){if(!G||G.over)return;save();G.paused=true;G.joy=null;G.keys.clear();G.touches.clear();G.mouse=false;card('PAUSED',[],[['resume','▶ Resume'],['restart','🔄 Restart','blue'],['home','🏠 Home','blue']])}
-function stopInfinity(){stage.classList.remove('playing');save();cancelAnimationFrame(raf);G=null;$('inf')?.remove();render()}
+function stopInfinity(){G?.net?.ws.close();stage.classList.remove('playing');save();cancelAnimationFrame(raf);G=null;$('inf')?.remove();render()}
 // স্ক্রিন ঘোরানো থাকলেও সঠিক স্থানাঙ্ক
 function point(e){const W=innerWidth,H=innerHeight,p=H>W,s=Math.min((p?H:W)/1280,(p?W:H)/720),x=(e.clientX-W/2)/s,y=(e.clientY-H/2)/s;return p?[y+640,360-x]:[x+640,y+360]}
-function startInfinity(){cancelAnimationFrame(raf);$('inf')?.remove();const el=document.createElement('div');el.id='inf';
+function startInfinity(){G?.net?.ws.close();cancelAnimationFrame(raf);$('inf')?.remove();const el=document.createElement('div');el.id='inf';
 el.innerHTML='<canvas width="1280" height="720"></canvas><div id="ihud"></div><div id="iboard"></div><div id="icoin"></div><button id="ipause" class="btn blue" data-g="pause" aria-label="Pause">⏸</button><div id="icard"></div>';stage.append(el);
 const cv=el.querySelector('canvas');G={ctx:cv.getContext('2d',{alpha:false}),grid:Array.from({length:COLS*COLS},()=>[]),total:0,frame:0,hot:[],all:[],gold:[],coins:0,rank:0,boardAt:0,ai:[],pops:[],keys:new Set(),touches:new Set(),mouse:false,count:0,z:1,me:null,joy:null};
 G.me=newWorm(ARENA/2,ARENA/2,d.skin,0,d.name);for(let i=0;i<AI_COUNT;i++)G.ai.push(spawnAI(i));G.all=[G.me,...G.ai];for(let i=0;i<FOOD_COUNT;i++)addFood(newFood());stage.classList.add('playing');for(let i=0;i<COIN_COUNT;i++)G.gold.push({x:rand(60,ARENA-60),y:rand(60,ARENA-60)});
@@ -394,11 +395,32 @@ cv.onpointerdown=e=>{if(!G||G.over||G.paused)return;if(e.pointerType=='mouse'){G
 cv.onpointermove=e=>{if(!G||G.over||G.paused)return;if(e.pointerType=='mouse'){const[x,y]=point(e);G.me.want=Math.atan2(y-360,x-640)}else if(G.touches.has(e.pointerId)){if(!G.joy)start(e);else if(G.joy.id==e.pointerId)stick(e)}};
 cv.onpointerup=cv.onpointercancel=e=>{if(!G)return;if(e.pointerType=='mouse'){G.mouse=false;return}G.touches.delete(e.pointerId);if(G.joy&&G.joy.id==e.pointerId)G.joy=null};
 el.onclick=e=>{const a=e.target.closest('[data-g]')?.dataset.g;if(!a)return;if(a=='pause')pause();else if(a=='resume'){$('icard').innerHTML='';G.paused=false}else if(a=='restart')startInfinity();else stopInfinity()};
-raf=requestAnimationFrame(loop)}
+if(SERVER_URL)connect();raf=requestAnimationFrame(loop)}
 const key=e=>e.key.length==1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{if(!G)return;if(e.key==' ')e.preventDefault();if(e.key=='Escape'){pause();return}if(e.key.startsWith('Arrow'))e.preventDefault();G.keys.add(key(e))});
 addEventListener('keyup',e=>G&&G.keys.delete(key(e)));
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+// ===== অনলাইন ম্যাচ =====
+// সার্ভার চালু করার পর তার ঠিকানা এখানে বসান, যেমন 'wss://your-app.onrender.com'
+const SERVER_URL=window.GW_SERVER||'';
+function connect(){const game=G,ws=new WebSocket(SERVER_URL),N={ws,ready:false,map:new Map(),top:null,sent:0};game.net=N;
+card('ম্যাচ খোঁজা হচ্ছে…',[],[['home','বাতিল','blue']]);
+const fail=()=>{if(G!==game||N.ready)return;ws.close();game.net=null;$('icard').innerHTML='';toast('সার্ভার পাওয়া যায়নি, অফলাইনে খেলছেন')};const timer=setTimeout(fail,45000);
+ws.onopen=()=>ws.send(JSON.stringify({j:'infinity',name:d.name,skin:d.skin,look:{hat:d.hat,glasses:d.glasses,acc:d.acc,pat:d.pat}}));
+ws.onerror=fail;ws.onclose=()=>{if(G===game&&game.net===N&&!game.over){if(!N.ready)return fail();toast('সংযোগ বিচ্ছিন্ন হয়েছে');stopInfinity()}};
+ws.onmessage=e=>{if(G!==game)return;const m=JSON.parse(e.data),me=G.me;
+if(m.hi){clearTimeout(timer);const[id,x,y,a]=m.hi;N.id=id;N.ready=true;Object.assign(me,{x,y,a,want:a,trail:[{x,y}]});segments(me);G.ai=[];G.all=[me];G.gold=[];G.dots=[];G.grid.forEach(l=>l.length=0);$('icard').innerHTML=''}
+else if(m.dead){const[score,n,count,coins]=m.dead;d.coins+=coins-G.coins;Object.assign(me,{score,n});G.count=count;G.coins=coins;gameOver();ws.close()}
+else if(m.s){const map=new Map();for(const[id,x,y,a,score,boost,name,color,look,path] of m.s){let w=id==N.id?me:N.map.get(id);
+if(!w){if(!path)continue;const t=[];for(let i=path.length-2;i>=0;i-=2)t.push({x:path[i],y:path[i+1]});t.push({x,y});w={x,y,a,want:a,score,name,color,look:look||{},trail:t,seg:[],box:[0,0,0,0]}}
+w.score=score;grow(w);const ex=x-w.x,ey=y-w.y,k=Math.hypot(ex,ey)>250?1:w===me?.08:.35;w.x+=ex*k;w.y+=ey*k;if(w!==me){w.boost=!!boost;w.want=a}segments(w);map.set(id,w)}
+map.delete(N.id);N.map=map;G.ai=[...map.values()];G.all=[me,...G.ai];
+G.grid.forEach(l=>l.length=0);for(let i=0;i<m.f.length;i+=3)addFood({x:m.f[i],y:m.f[i+1],t:m.f[i+2]});G.gold=[];for(let i=0;i<m.g.length;i+=2)G.gold.push({x:m.g[i],y:m.g[i+1]});
+const[count,coins]=m.me;d.coins+=coins-G.coins;G.coins=coins;G.count=count;
+if(m.top){N.top=m.top;N.rank=m.rank;N.total=m.total;G.dots=[];for(let i=0;i<m.dots.length;i+=3)G.dots.push({x:m.dots[i],y:m.dots[i+1],n:m.dots[i+2]?99:0})}}}}
+function netUpdate(dt){const N=G.net,me=G.me;const kx=(G.keys.has('ArrowRight')||G.keys.has('d'))-(G.keys.has('ArrowLeft')||G.keys.has('a')),ky=(G.keys.has('ArrowDown')||G.keys.has('s'))-(G.keys.has('ArrowUp')||G.keys.has('w'));if(kx||ky)me.want=Math.atan2(ky,kx);
+me.boost=(G.touches.size>1||G.keys.has(' ')||G.mouse)&&me.score>0;move(me,me.boost?384:228,dt);for(const w of G.ai)move(w,w.boost?384:228,dt);
+if(G.t-N.sent>66&&N.ws.readyState==1){N.sent=G.t;N.ws.send(JSON.stringify({a:+me.want.toFixed(3),b:me.boost?1:0}))}}
 </script>
 </body>
 </html>
