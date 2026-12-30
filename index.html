@@ -72,7 +72,7 @@ input{font:inherit;padding:8px 14px;border:0;border-radius:12px;width:60%;margin
 .ipanel h2{font-size:52px;color:#ffd52e;text-shadow:0 5px #021a55}.ibtns{display:flex;gap:16px;justify-content:center;margin-top:20px}.ibtns .btn{font-size:32px}
 #iboard{position:absolute;left:20px;top:76px;width:300px;background:#04184f99;border-radius:16px;padding:8px 12px;font-size:19px;line-height:1.35;pointer-events:none}
 #iboard h4{font-size:19px;color:#ffd52e}#iboard div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}#iboard div.me{color:#6dff5a;font-weight:800;background:#ffffff1c;border-radius:6px}
-#icoin{position:absolute;right:114px;top:20px;min-width:150px;text-align:right;font-size:32px;font-weight:800;background:#06235acc;border:3px solid #ffc928;border-radius:30px;padding:0 20px;pointer-events:none}
+#icoin{position:absolute;right:20px;top:20px;min-width:150px;text-align:right;font-size:32px;font-weight:800;background:#06235acc;border:3px solid #ffc928;border-radius:30px;padding:0 20px;pointer-events:none}
 #stage.playing>#hud,#stage.playing>#snow,#stage.playing>#modal{display:none}
 #iboard{background:none;font-size:21px;font-weight:800;text-shadow:-1.5px -1.5px 0 #001a44,1.5px -1.5px 0 #001a44,-1.5px 1.5px 0 #001a44,1.5px 1.5px 0 #001a44,0 3px 4px #000a}
 #iboard div.me{background:none}
@@ -269,19 +269,29 @@ render();
 </script>
 <script>
 // ===== INFINITY MODE =====
-const ARENA=14000,AI_COUNT=199,FOOD_COUNT=5600,COIN_COUNT=900,CELL=200,COLS=70,NAMES=['Mimi','Rafi','Nila','Tuli','Sabbir','Joy','Riya','Tanvir','Pori','Nayeem','Sumi','Arif','Lamia','Hasan','Mitu','Rakib','Sadia','Fahim','Jui','Shuvo','Ritu','Imran','Keya','Naim','Oishi','Rony','Tisha','Sakib','Moon','Bappi'],FOODS=[{xp:5,r:8,w:60},{xp:15,r:12,w:25},{xp:30,r:17,w:11},{xp:100,r:18,w:3},{xp:250,r:21,w:1}];
+const ARENA=14000,AI_COUNT=199,FOOD_COUNT=5600,COIN_COUNT=900,CELL=200,COLS=70,NAMES=['Mimi','Rafi','Nila','Tuli','Sabbir','Joy','Riya','Tanvir','Pori','Nayeem','Sumi','Arif','Lamia','Hasan','Mitu','Rakib','Sadia','Fahim','Jui','Shuvo','Ritu','Imran','Keya','Naim','Oishi','Rony','Tisha','Sakib','Moon','Bappi'],FOODS=[{xp:5,r:14,w:60},{xp:15,r:19,w:25},{xp:30,r:23,w:11},{xp:100,r:26,w:3},{xp:250,r:29,w:1}];
 let G=null,raf=0;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const sprite=(size,fn)=>{const c=document.createElement('canvas');c.width=c.height=size;fn(c.getContext('2d'),size/2);return c};
 function ball(g,x,y,r,col){const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(.3,col);gr.addColorStop(.8,col);gr.addColorStop(1,'#0008');g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=gr;g.fill()}
 const balls={},skinBall=c=>balls[c]||(balls[c]=sprite(96,(g,m)=>ball(g,m,m,46,c)));
 function star(g,x,y,r,n,inner){g.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?r*inner:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}
+const food=fn=>sprite(128,g=>{g.scale(2,2);g.shadowColor='#0007';g.shadowBlur=8;g.shadowOffsetY=5;fn(g)});
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const shape=(g,c,p)=>{g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.fill()};
+const curve=(g,c,m,...b)=>{g.fillStyle=c;g.beginPath();g.moveTo(...m);b.forEach(a=>g.bezierCurveTo(...a));g.fill()};
+const flat=g=>g.shadowColor='transparent';
 const foodImg=[
-sprite(64,(g,m)=>ball(g,m,m,22,'#ff5fa2')),
-sprite(64,(g,m)=>{ball(g,m,m+3,24,'#e8262f');g.fillStyle='#4fce3a';g.beginPath();g.ellipse(m+9,9,12,6,-.6,0,7);g.fill()}),
-sprite(64,(g,m)=>{ball(g,m,m,28,'#d98b3a');ball(g,m,m-2,22,'#b45cf0');g.globalCompositeOperation='destination-out';g.beginPath();g.arc(m,m,8,0,7);g.fill()}),
-sprite(64,(g,m)=>{g.shadowColor='#ffe65a';g.shadowBlur=10;const gr=g.createLinearGradient(10,10,54,54);gr.addColorStop(0,'#fff6b0');gr.addColorStop(.5,'#ffc400');gr.addColorStop(1,'#c77700');g.fillStyle=gr;star(g,m,m,27,5,.5);g.fill()}),
-sprite(64,(g,m)=>{g.shadowColor='#6ff';g.shadowBlur=12;const gr=g.createLinearGradient(8,8,56,56);['#ff5fd2','#7a7bff','#35e8ff','#7dff8a'].forEach((c,i)=>gr.addColorStop(i/3,c));g.fillStyle=gr;star(g,m,m,28,6,.7);g.fill();g.fillStyle='#fff9';star(g,m-6,m-7,9,4,.3);g.fill()})];
+// স্ট্রবেরি
+food(g=>{curve(g,'#f5243f',[32,58],[4,40,6,14,22,15],[27,15,30,18,32,19],[34,18,37,15,42,15],[58,14,60,40,32,58]);flat(g);[[20,27],[31,30],[43,26],[24,40],[39,40],[32,49]].forEach(([x,y])=>dot(g,x,y,2,'#ffe27a'));dot(g,18,22,4,'#fff8');shape(g,'#2fbf3f',[[32,20],[17,12],[28,13],[32,3],[37,13],[47,12]])}),
+// কাপকেক
+food(g=>{shape(g,'#e8953a',[[13,35],[51,35],[44,60],[20,60]]);flat(g);for(let x=22;x<48;x+=8)shape(g,'#b8651d',[[x,37],[x+2,37],[x+1,58]]);dot(g,20,32,11,'#ff78bd');dot(g,44,32,11,'#ff78bd');dot(g,32,27,15,'#ff91ca');dot(g,32,18,10,'#ffb3da');dot(g,32,8,6,'#e3122c');dot(g,30,6,2,'#fff');dot(g,25,24,4,'#fff6')}),
+// স্প্রিংকল ডোনাট
+food(g=>{dot(g,32,32,27,'#e0a050');flat(g);dot(g,32,30,23,'#8b3fe0');['#fff','#ffe21f','#39e6ff','#5dff6a','#ff5f8f','#fff','#ffe21f','#39e6ff'].forEach((c,i)=>{const a=i*.79;shape(g,c,[[32+Math.cos(a)*14,30+Math.sin(a)*14],[32+Math.cos(a+.1)*20,30+Math.sin(a+.1)*20],[32+Math.cos(a+.25)*19,30+Math.sin(a+.25)*19],[32+Math.cos(a+.18)*13,30+Math.sin(a+.18)*13]])});dot(g,32,31,9,'#e0a050');dot(g,32,32,6,'#0d4ea3');dot(g,19,18,4,'#fff7')}),
+// সোনার আপেল
+food(g=>{g.shadowColor='#ffe65a';g.shadowBlur=16;g.shadowOffsetY=0;const c=g.createRadialGradient(24,24,2,32,36,30);c.addColorStop(0,'#fffbd0');c.addColorStop(.4,'#ffcf1a');c.addColorStop(1,'#b86b00');curve(g,c,[32,20],[50,6,64,30,52,47],[44,62,37,57,32,55],[27,57,20,62,12,47],[0,30,14,6,32,20]);flat(g);shape(g,'#7a4a12',[[30,21],[33,8],[37,9],[34,21]]);curve(g,'#3fd04a',[36,11],[44,0,56,4,54,8],[50,16,40,16,36,11]);dot(g,20,27,5,'#fffc')}),
+// জাদুর বোতল
+food(g=>{g.shadowColor='#7ff';g.shadowBlur=18;g.shadowOffsetY=0;dot(g,32,40,22,'#dff8ff');g.fillStyle='#dff8ff';g.fillRect(25,9,14,14);flat(g);const c=g.createLinearGradient(12,30,52,60);['#ff4fd0','#8a6bff','#22e0ff'].forEach((x,i)=>c.addColorStop(i/2,x));dot(g,32,41,18,c);g.fillStyle='#b5702f';g.fillRect(23,3,18,9);[[27,37,3],[39,45,2],[33,51,1.5]].forEach(a=>dot(g,...a,'#fff'));dot(g,22,32,4,'#fff9')})];
 function newFood(x,y,type){if(type===undefined){let n=Math.random()*100;type=FOODS.findIndex(f=>(n-=f.w)<0)}return{x:x??rand(40,ARENA-40),y:y??rand(40,ARENA-40),t:type}}
 function newWorm(x,y,color,score,name){const a=rand(0,6.28),w={x,y,a,want:a,color,score,name,trail:[],seg:[],box:[0,0,0,0],tick:0};grow(w);for(let i=200;i>0;i--)w.trail.push({x:x-Math.cos(a)*i*5,y:y-Math.sin(a)*i*5});segments(w);return w}
 function grow(w){const q=Math.sqrt(w.score);w.n=Math.round(22+q*.8);w.r=Math.min(35,18+q*.2)}
@@ -299,7 +309,7 @@ const hits=(x,y,r,self)=>hitList(G.all,x,y,r,self);
 const outside=w=>w.x<w.r||w.y<w.r||w.x>ARENA-w.r||w.y>ARENA-w.r;
 // মানুষের মতো আচরণ: লক্ষ্য ধরে চলে, সামনের খাবার খায়, মাঝে মাঝে শিকার করে
 function think(w){const near=G.all.filter(o=>{const m=o.box;return o!==w&&w.x>m[0]-300&&w.y>m[1]-300&&w.x<m[2]+300&&w.y<m[3]+300});
-const now=G.frame,dist=p=>Math.hypot(p.x-w.x,p.y-w.y),dir=p=>Math.atan2(p.y-w.y,p.x-w.x),off=a=>Math.abs(Math.atan2(Math.sin(a-w.a),Math.cos(a-w.a)));
+const now=G.clock??G.frame,dist=p=>Math.hypot(p.x-w.x,p.y-w.y),dir=p=>Math.atan2(p.y-w.y,p.x-w.x),off=a=>Math.abs(Math.atan2(Math.sin(a-w.a),Math.cos(a-w.a)));
 if(w.side===undefined){w.side=Math.random()<.5?1:-1;w.bold=Math.random()<.4;w.noise=0}
 if(Math.random()<.04)w.noise=rand(-.2,.2);
 if(w.prey&&(now>w.until||dist(w.prey)>550||!G.all.includes(w.prey)))w.prey=null;
@@ -329,12 +339,12 @@ function kill(i){const w=G.ai[i],s=w.seg,edge=v=>Math.max(40,Math.min(ARENA-40,v
 for(let k=0;k<s.length&&G.total<9000;k+=3){const f=newFood(edge(s[k].x+rand(-18,18)),edge(s[k].y+rand(-18,18)),2);f.loot=1;addFood(f)}
 G.hot.push({x:edge(w.x),y:edge(w.y),life:7});G.ai[i]=spawnAI(i);G.all[i+1]=G.ai[i]}
 function drain(w,dt){w.debt=(w.debt||0)+30*dt;const n=Math.min(w.score,w.debt|0);if(n){w.score-=n;w.debt-=n;grow(w)}}
-function update(dt){const me=G.me;G.frame++;
+function update(dt){const me=G.me;G.frame++;G.clock=(G.clock||0)+dt*60;
 const kx=(G.keys.has('ArrowRight')||G.keys.has('d'))-(G.keys.has('ArrowLeft')||G.keys.has('a')),ky=(G.keys.has('ArrowDown')||G.keys.has('s'))-(G.keys.has('ArrowUp')||G.keys.has('w'));
 if(kx||ky)me.want=Math.atan2(ky,kx);
 me.boost=(G.touches.size>1||G.keys.has(' ')||G.mouse)&&me.score>0;if(me.boost)drain(me,dt);move(me,me.boost?384:228,dt);eat(me);
 for(let i=0;i<G.ai.length;i++){const w=G.ai[i],far=Math.abs(w.x-me.x)>1800||Math.abs(w.y-me.y)>1400,step=far?4:1;
-if((G.frame+i)%step)continue;if((w.tick-=step)<0){w.tick=far?14:7;think(w)}w.boost=w.rush&&w.score>300;if(w.boost)drain(w,dt*step);move(w,w.boost?384:228,dt*step);eat(w);
+if((G.frame+i)%step)continue;if((w.tick-=step*dt*60)<0){w.tick=far?14:7;think(w)}w.boost=w.rush&&w.score>300;if(w.boost)drain(w,dt*step);move(w,w.boost?384:228,dt*step);eat(w);
 if(outside(w)||hits(w.x,w.y,w.r*.8,w))kill(i)}
 for(let n=0;n<20&&G.total<FOOD_COUNT;n++)addFood(newFood());
 for(const c of G.gold){const q=me.r+18;if((c.x-me.x)**2+(c.y-me.y)**2<q*q){G.coins++;d.coins++;c.x=rand(60,ARENA-60);c.y=rand(60,ARENA-60);sound(1100)}}
@@ -374,7 +384,7 @@ const top=N?N.top:all.slice(0,10).map(w=>[w.name,w.score,w===G.me?0:1]),mine=N?N
 const line=(name,score,i,me)=>`<div class="${me?'me':''}"><span>${i+1}. ${esc(name)}</span><span>${score}</span></div>`;
 $('iboard').innerHTML=`<h4>টপ ১০ (মোট ${total})</h4>`+top.map((t,i)=>line(t[0],t[1],i,t[2]==mine)).join('')+(rank>10?'<div>⋯</div>'+line(G.me.name,G.me.score,rank-1,true):'');
 if(G.rank){if(rank==1&&G.rank>1)toast('👑 আপনি এখন ১ নম্বরে!');else if(rank<=10&&G.rank>10)toast('🏆 আপনি টপ ১০-এ এসেছেন!')}G.rank=rank}
-function hud(){if(G.shown!==G.coins){G.shown=G.coins;$('icoin').textContent='🪙 '+G.coins}if(G.t-G.boardAt>400){G.boardAt=G.t;board()}const s=`${G.me.score}|${G.me.n}|${1+Math.floor(G.me.score/500)}`;if(s===G.last)return;G.last=s;const[a,b,c]=s.split('|');$('ihud').innerHTML=`<span>🏆 ${a}</span><span>🐛 ${b}</span><span>⭐ Lv ${c}</span>`}
+function hud(){if(G.shown!==G.coins){G.shown=G.coins;$('icoin').textContent='🪙 '+G.coins}if(G.t-G.boardAt>400){G.boardAt=G.t;board()}const s=`${G.me.score}|${G.me.n}|${1+Math.floor(G.me.score/500)}`;if(s===G.last)return;G.last=s;const[a,b,c]=s.split('|');$('ihud').innerHTML=`<span>🏆 ${a}</span><span>🐛 ${b}</span>`}
 function loop(t){if(!G)return;const dt=Math.min(.05,(t-(G.t||t))/1000);G.t=t;if(!G.over&&(G.net?G.net.ready:!G.paused)){(G.net?netUpdate:update)(dt);hud()}draw();raf=requestAnimationFrame(loop)}
 const best=()=>{try{return{score:0,len:0,...JSON.parse(localStorage.getItem('gw_inf'))}}catch(e){return{score:0,len:0}}};
 function card(title,info,buttons){$('icard').innerHTML=`<div class="ipanel"><h2>${title}</h2>${info.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}<div class="ibtns">${buttons.map(([a,t,c])=>`<button class="btn ${c||''}" data-g="${a}">${t}</button>`).join('')}</div></div>`}
@@ -386,7 +396,7 @@ function stopInfinity(){G?.net?.ws.close();stage.classList.remove('playing');sav
 // স্ক্রিন ঘোরানো থাকলেও সঠিক স্থানাঙ্ক
 function point(e){const W=innerWidth,H=innerHeight,p=H>W,s=Math.min((p?H:W)/1280,(p?W:H)/720),x=(e.clientX-W/2)/s,y=(e.clientY-H/2)/s;return p?[y+640,360-x]:[x+640,y+360]}
 function startInfinity(){G?.net?.ws.close();cancelAnimationFrame(raf);$('inf')?.remove();const el=document.createElement('div');el.id='inf';
-el.innerHTML='<canvas width="1280" height="720"></canvas><div id="ihud"></div><div id="iboard"></div><div id="icoin"></div><button id="ipause" class="btn blue" data-g="pause" aria-label="Pause">⏸</button><div id="icard"></div>';stage.append(el);
+el.innerHTML='<canvas width="1280" height="720"></canvas><div id="ihud"></div><div id="iboard"></div><div id="icoin"></div><div id="icard"></div>';stage.append(el);
 const cv=el.querySelector('canvas');G={ctx:cv.getContext('2d',{alpha:false}),grid:Array.from({length:COLS*COLS},()=>[]),total:0,frame:0,hot:[],all:[],gold:[],coins:0,rank:0,boardAt:0,ai:[],pops:[],keys:new Set(),touches:new Set(),mouse:false,count:0,z:1,me:null,joy:null};
 G.me=newWorm(ARENA/2,ARENA/2,d.skin,0,d.name);for(let i=0;i<AI_COUNT;i++)G.ai.push(spawnAI(i));G.all=[G.me,...G.ai];for(let i=0;i<FOOD_COUNT;i++)addFood(newFood());stage.classList.add('playing');for(let i=0;i<COIN_COUNT;i++)G.gold.push({x:rand(60,ARENA-60),y:rand(60,ARENA-60)});
 const stick=e=>{const[x,y]=point(e),j=G.joy;let dx=x-j.x,dy=y-j.y;const l=Math.hypot(dx,dy);if(l>60){j.x=x-dx*60/l;j.y=y-dy*60/l}if(l>8)G.me.want=Math.atan2(dy,dx)};
@@ -401,7 +411,7 @@ addEventListener('keydown',e=>{if(!G)return;if(e.key==' ')e.preventDefault();if(
 addEventListener('keyup',e=>G&&G.keys.delete(key(e)));
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 // ===== অনলাইন ম্যাচ =====
-// সার্ভার চালু করার পর তার ঠিকানা এখানে বসান, যেমন 'wss://glow-worms.onrender.com'
+// সার্ভার চালু করার পর তার ঠিকানা এখানে বসান, যেমন 'wss://your-app.onrender.com'
 const SERVER_URL=window.GW_SERVER||'wss://glow-worms.onrender.com';
 function connect(){const game=G,ws=new WebSocket(SERVER_URL),N={ws,ready:false,map:new Map(),top:null,sent:0};game.net=N;
 card('ম্যাচ খোঁজা হচ্ছে…',[],[['home','বাতিল','blue']]);

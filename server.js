@@ -1,6 +1,6 @@
 // Glow Worms matchmaking server: npm install && npm start
 const http=require('http'),WebSocket=require('ws');
-const ARENA=14000,CAP=200,FOOD_COUNT=5600,COIN_COUNT=900,CELL=200,COLS=70,SKIN_N=18,FOODS=[{xp:5,r:8,w:60},{xp:15,r:12,w:25},{xp:30,r:17,w:11},{xp:100,r:18,w:3},{xp:250,r:21,w:1}];
+const ARENA=14000,CAP=200,FOOD_COUNT=5600,COIN_COUNT=900,CELL=200,COLS=70,SKIN_N=18,FOODS=[{xp:5,r:14,w:60},{xp:15,r:19,w:25},{xp:30,r:23,w:11},{xp:100,r:26,w:3},{xp:250,r:29,w:1}];
 const NAMES=['Mimi','Rafi','Nila','Tuli','Sabbir','Joy','Riya','Tanvir','Pori','Nayeem','Sumi','Arif','Lamia','Hasan','Mitu','Rakib','Sadia','Fahim','Jui','Shuvo','Ritu','Imran','Keya','Naim','Oishi','Rony','Tisha','Sakib','Moon','Bappi'];
 const rand=(a,b)=>a+Math.random()*(b-a),SKINS={length:SKIN_N};
 let G=null,ids=1; // G = এখন যে ম্যাচের হিসাব চলছে
@@ -22,7 +22,7 @@ const hits=(x,y,r,self)=>hitList(G.all,x,y,r,self);
 const outside=w=>w.x<w.r||w.y<w.r||w.x>ARENA-w.r||w.y>ARENA-w.r;
 // মানুষের মতো আচরণ: লক্ষ্য ধরে চলে, সামনের খাবার খায়, মাঝে মাঝে শিকার করে
 function think(w){const near=G.all.filter(o=>{const m=o.box;return o!==w&&w.x>m[0]-300&&w.y>m[1]-300&&w.x<m[2]+300&&w.y<m[3]+300});
-const now=G.frame,dist=p=>Math.hypot(p.x-w.x,p.y-w.y),dir=p=>Math.atan2(p.y-w.y,p.x-w.x),off=a=>Math.abs(Math.atan2(Math.sin(a-w.a),Math.cos(a-w.a)));
+const now=G.clock??G.frame,dist=p=>Math.hypot(p.x-w.x,p.y-w.y),dir=p=>Math.atan2(p.y-w.y,p.x-w.x),off=a=>Math.abs(Math.atan2(Math.sin(a-w.a),Math.cos(a-w.a)));
 if(w.side===undefined){w.side=Math.random()<.5?1:-1;w.bold=Math.random()<.4;w.noise=0}
 if(Math.random()<.04)w.noise=rand(-.2,.2);
 if(w.prey&&(now>w.until||dist(w.prey)>550||!G.all.includes(w.prey)))w.prey=null;
@@ -65,13 +65,13 @@ function tick(r,dt){G=r;r.frame++;for(const w of [...r.all]){if(!r.all.includes(
 if(!w.ws){if(--w.tick<0){w.tick=7;think(w)}w.boost=w.rush&&w.score>300}else w.boost=w.press&&w.score>0;
 if(w.boost)drain(w,dt);move(w,w.boost?384:228,dt);eat(w);w.safe-=dt;if(outside(w)||(!(w.safe>0)&&hits(w.x,w.y,w.r*.8,w)))die(w)}
 for(let n=0;n<20&&r.total<FOOD_COUNT;n++)addFood(newFood());r.hot=r.hot.filter(h=>(h.life-=dt)>0);while(r.all.length<CAP)bot()}
-function snapshot(r){G=r;const R=Math.round,top=r.frame%30==0&&[...r.all].sort((a,b)=>b.score-a.score);
-for(const me of r.all){if(!me.ws)continue;const vis=(x,y,m)=>Math.abs(x-me.x)<1500+m&&Math.abs(y-me.y)<1000+m,s=[],seen=new Set();
+function snapshot(r){G=r;const R=Math.round,top=(r.snaps=(r.snaps||0)+1)%10==1&&[...r.all].sort((a,b)=>b.score-a.score);
+let sorted=top;for(const me of r.all){if(!me.ws)continue;const vis=(x,y,m)=>Math.abs(x-me.x)<1500+m&&Math.abs(y-me.y)<1000+m,s=[],seen=new Set();
 for(const w of r.all){const b=w.box;if(w!==me&&(b[2]<me.x-1500||b[0]>me.x+1500||b[3]<me.y-1000||b[1]>me.y+1000))continue;const row=[w.id,R(w.x),R(w.y),+w.a.toFixed(2),w.score,w.boost?1:0];seen.add(w.id);
 if(w!==me&&!me.known.has(w.id))row.push(w.name,w.color,w.look||0,w.seg.filter((_,i)=>i%4==0).flatMap(p=>[R(p.x),R(p.y)]));s.push(row)}me.known=seen;
 const f=[];around(me.x-1500,me.y-1000,me.x+1500,me.y+1000,o=>f.push(R(o.x),R(o.y),o.t));
 const o={s,f,g:r.gold.filter(c=>vis(c.x,c.y,0)).flatMap(c=>[R(c.x),R(c.y)]),me:[me.count,me.coins]};
-if(top){o.top=top.slice(0,10).map(w=>[w.name,w.score,w.id]);o.rank=top.indexOf(me)+1;o.total=r.all.length;o.dots=r.all.filter(w=>w!==me).flatMap(w=>[R(w.x/50)*50,R(w.y/50)*50,w.n>60?1:0])}send(me.ws,o)}}
+const mustTop=!me.gotTop;if(top||mustTop){sorted=sorted||[...r.all].sort((a,b)=>b.score-a.score);me.gotTop=1;o.top=sorted.slice(0,10).map(w=>[w.name,w.score,w.id]);o.rank=sorted.indexOf(me)+1;o.total=r.all.length;o.dots=r.all.filter(w=>w!==me).flatMap(w=>[R(w.x/50)*50,R(w.y/50)*50,w.n>60?1:0])}send(me.ws,o)}}
 const server=http.createServer((q,res)=>res.end(JSON.stringify([...rooms].map(r=>({mode:r.mode,real:r.humans,total:r.all.length})))));
 new WebSocket.Server({server,maxPayload:512}).on('connection',ws=>{ws.on('message',d=>{let m;try{m=JSON.parse(d)}catch(e){return}if(!m)return;
 if(m.j&&!ws.w)join(ws,m);else if(ws.w&&Number.isFinite(m.a)){ws.w.want=m.a;ws.w.press=!!m.b}});ws.on('close',()=>ws.w&&remove(ws.w));ws.on('error',()=>{})});
