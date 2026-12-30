@@ -76,6 +76,19 @@ input{font:inherit;padding:8px 14px;border:0;border-radius:12px;width:60%;margin
 #stage.playing>#hud,#stage.playing>#snow,#stage.playing>#modal{display:none}
 #iboard{background:none;font-size:21px;font-weight:800;text-shadow:-1.5px -1.5px 0 #001a44,1.5px -1.5px 0 #001a44,-1.5px 1.5px 0 #001a44,1.5px 1.5px 0 #001a44,0 3px 4px #000a}
 #iboard div.me{background:none}
+.st{position:absolute;left:150px;top:40px;width:980px;height:650px;border:7px solid #ffc928;border-radius:40px;background:linear-gradient(#1f7fe6,#0a3fa8 30%,#06256e);box-shadow:0 16px 40px #000a,inset 0 4px 0 #ffffff55;font-size:26px}
+.st h2{text-align:center;font-size:46px;line-height:80px;text-shadow:0 4px #021a55}
+.st-x{position:absolute;right:-14px;top:-18px;width:78px;height:74px;border-radius:22px;border:4px solid #ffa59c;background:linear-gradient(#ff5a4d,#c80f16);font-size:40px;font-weight:800}
+.st nav{position:absolute;left:18px;top:90px;bottom:18px;width:240px;display:flex;flex-direction:column;gap:10px}
+.st nav button{flex:1;text-align:left;padding:0 16px;border-radius:18px;background:#05205f}.st nav button.sel{background:linear-gradient(#ffe04a,#f5a800);color:#3a2000;font-weight:800}
+.st-main{position:absolute;left:274px;right:18px;top:90px;bottom:100px;overflow:auto;touch-action:auto;background:#041a55;border-radius:22px;padding:4px 14px 14px}
+.st-ok{position:absolute;right:24px;bottom:18px;font-size:30px;padding:6px 60px}
+.sw{width:110px;height:50px;border-radius:30px;background:#5a6788;font-weight:800}.sw.on{background:linear-gradient(#62df50,#168c26)}
+.chip{padding:4px 18px;margin-left:8px;border-radius:30px;border:3px solid #3d8bea;background:#082a78}.chip.sel{background:linear-gradient(#ffe04a,#f5a800);border-color:#fff3a0;color:#3a2000;font-weight:800}
+.btn.red{background:linear-gradient(#ff5a4d,#c80f16)}
+.who{display:flex;gap:14px;align-items:center;min-width:0;overflow-wrap:anywhere}.who img,.who i{width:76px;height:76px;border-radius:50%;background:#1668c4;font-style:normal;font-size:44px;display:grid;place-items:center;flex:none}
+.pi{width:34px;height:34px;vertical-align:middle;margin-right:12px;border-radius:6px;padding:4px}.pi.google{background:#fff}.pi.facebook{background:#1877f2}
+.st-ask{position:absolute;inset:0;background:#000b;border-radius:32px;display:grid;place-items:center;text-align:center}.st-ask>div{width:640px;padding:26px;border:5px solid #ffc928;border-radius:28px;background:#0d3d96}.st-ask p{margin-bottom:20px}
 </style>
 </head>
 <body>
@@ -137,9 +150,9 @@ if(!previews[k]){const c=canvas2(345,294),g=c.getContext('2d');g.scale(3,3);
 const seg=Array.from({length:22},(_,i)=>{const t=i/21;return{x:76-66*t,y:56-16*Math.sin(t*3.4)-10*t}});
 wormBody(g,seg,13,v.skin,v.pat);head(g,78,57,.45,12.8,v.skin,v);previews[k]=c.toDataURL()}
 return `<svg viewBox="0 0 115 98" width="${w}"><image href="${previews[k]}" width="115" height="98"/></svg>`}
-const fresh={name:'Player',coins:500,energy:15,level:1,xp:20,skin:0,hat:0,glasses:0,acc:0,pat:0,own:[],claim:{},chest:0,opened:0,days:0,chat:['Mimi (ডেমো): হ্যালো! 👋'],sound:true,music:false,vib:true,snow:true};
+const fresh={gfx:'high',lang:'bn',control:'joy',speed:1,map:true,fx:true,dmg:true,auto:false,notify:false,name:'Player',coins:500,energy:15,level:1,xp:20,skin:0,hat:0,glasses:0,acc:0,pat:0,own:[],claim:{},chest:0,opened:0,days:0,chat:['Mimi (ডেমো): হ্যালো! 👋'],sound:true,music:false,vib:true,snow:true};
 let d={...fresh};try{d={...fresh,...JSON.parse(localStorage.getItem('gw2'))}}catch(e){}
-const save=()=>{try{localStorage.setItem('gw2',JSON.stringify(d))}catch(e){}};
+const save=()=>{try{localStorage.setItem('gw2',JSON.stringify(d))}catch(e){}window.cloudSave?.()};
 let panel=null,tab='skin',ad=0,audio;
 const today=()=>new Date().toDateString(),done=k=>d.claim[k]===today();
 const left=ms=>{const s=Math.max(0,ms/1000|0),x=s/86400|0;return x?x+'d '+(s/3600%24|0)+'h':[s/3600|0,s/60%60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
@@ -199,7 +212,6 @@ case'rank':return '<p>ডেমো র‍্যাংকিং</p>'+[['Mimi',24,
 case'cal':return '<div class="grid">'+[1,2,3,4,5,6,7].map(i=>`<div class="card">Day ${i}<br>${i<=(done('login')?(d.days-1)%7+1:d.days%7)?'✅':'🪙 '+i*50}</div>`).join('')+'</div><br>'+btn(done('login')?'আজ নেওয়া হয়েছে':'লগইন রিওয়ার্ড','login','',done('login'))+row('মিশন: একটি গিফট খুলুন',btn(done('mission')?'✓':'🪙 60','mission','',!done('gift')||done('mission')));
 case'chat':return '<p>ডেমো চ্যাট</p>'+d.chat.slice(-5).map(m=>row(esc(m),'')).join('')+'<input id="msg" placeholder="মেসেজ লিখুন">'+btn('➤','send');
 case'share':return `<input readonly value="${esc(location.href)}"><br>${btn('শেয়ার / লিংক কপি','share')}`;
-case'set':return [['sound','সাউন্ড'],['music','মিউজিক'],['vib','ভাইব্রেশন'],['snow','তুষার (গ্রাফিক্স)']].map(([k,n])=>row(n,btn(d[k]?'ON':'OFF','toggle:'+k,d[k]?'':'blue'))).join('');
 }}
 
 stage.addEventListener('input',e=>{if(e.target.id=='name')draft=e.target.value});
@@ -212,7 +224,7 @@ let snowOn,locked=d.chest>Date.now();
 const timer=k=>k=='chest'?(d.chest>Date.now()?left(d.chest-Date.now()):'Ready'):left(k=='special'?cycle(11):k=='ice'?cycle(6):midnight());
 const T=k=>`<span data-t="${k}">${timer(k)}</span>`;
 function home(){
-if(snowOn!==d.snow){snowOn=d.snow;$('snow').innerHTML=snowOn?snow:''}
+const sn=d.gfx=='high'&&d.fx;if(snowOn!==sn){snowOn=sn;$('snow').innerHTML=snowOn?snow:''}
 const sq=(a,i)=>`<button class="sq" data-a="open:${a}">${i}</button>`;
 const ic=(a,i,t)=>`<button class="ic" data-a="open:${a}">${i}${t?`<span class="tag">${t}</span>`:''}</button>`;
 $('hud').innerHTML=[[220,130],[310,190],[980,170],[1070,80]].map(([x,h])=>`<i class="orn" style="left:${x}px;height:${h}px"></i>`).join('')+`
@@ -228,7 +240,7 @@ $('hud').innerHTML=[[220,130],[310,190],[980,170],[1070,80]].map(([x,h])=>`<i cl
 stage.querySelectorAll('.reward svg').forEach(e=>e.style.animationDelay=-(performance.now()%2000)+'ms')}
 function modal(){const old=document.querySelector('.panel'),y=old?old.scrollTop:0;
 const fresh=!document.querySelector('.pfo');
-$('modal').innerHTML=panel=='profile'?profile(fresh):panel=='battle'?modes():panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
+$('modal').innerHTML=panel=='set'?settings():panel=='profile'?profile(fresh):panel=='battle'?modes():panel?`<div class="overlay"><div class="panel"><div class="head">${btn('←','close','blue')}${EVENTS[panel]?EVENTS[panel][1]:TITLES[panel]}${btn('✕','close','blue')}</div>${body()}</div></div>`:'';
 const now=document.querySelector('.panel');if(now)now.scrollTop=y}
 const render=()=>{home();modal()};
 
@@ -237,7 +249,8 @@ const el=ev.target.closest('[data-a]');if(!el)return;
 const[a,x,y]=el.dataset.a.split(':'),rnd=()=>50+10*(Math.random()*16|0);
 if(d.sound)beep(520);if(d.vib&&navigator.vibrate)navigator.vibrate(25);
 if(a=='open'){panel=x;ad=0;editing=false}
-else if(a=='close'){const o=document.querySelector('.pfo');if(o){o.classList.add('out');setTimeout(()=>{panel=null;editing=false;render()},200);return}panel=null}
+else if(a=='close'){ask=null;const o=document.querySelector('.pfo');if(o){o.classList.add('out');setTimeout(()=>{panel=null;editing=false;render()},200);return}panel=null}
+else if(a=='s'){sAct(x,y,el.dataset.a.split(':')[3]);return}
 else if(a=='edit'){editing=true;draft=d.name;render();$('name').focus();return}
 else if(a=='skins'){panel='shop';tab='skin';editing=false}
 else if(a=='claim'){if(!done(panel)){d.claim[panel]=today();give(EVENTS[panel][3],20)}}
@@ -342,7 +355,7 @@ function drain(w,dt){w.debt=(w.debt||0)+30*dt;const n=Math.min(w.score,w.debt|0)
 function update(dt){const me=G.me;G.frame++;G.clock=(G.clock||0)+dt*60;
 const kx=(G.keys.has('ArrowRight')||G.keys.has('d'))-(G.keys.has('ArrowLeft')||G.keys.has('a')),ky=(G.keys.has('ArrowDown')||G.keys.has('s'))-(G.keys.has('ArrowUp')||G.keys.has('w'));
 if(kx||ky)me.want=Math.atan2(ky,kx);
-me.boost=(G.touches.size>1||G.keys.has(' ')||G.mouse)&&me.score>0;if(me.boost)drain(me,dt);move(me,me.boost?384:228,dt);eat(me);
+me.boost=(G.touches.size>1||G.keys.has(' ')||G.mouse||d.auto&&me.score>500)&&me.score>0;if(me.boost)drain(me,dt);move(me,me.boost?384:228,dt);eat(me);
 for(let i=0;i<G.ai.length;i++){const w=G.ai[i],far=Math.abs(w.x-me.x)>1800||Math.abs(w.y-me.y)>1400,step=far?4:1;
 if((G.frame+i)%step)continue;if((w.tick-=step*dt*60)<0){w.tick=far?14:7;think(w)}w.boost=w.rush&&w.score>300;if(w.boost)drain(w,dt*step);move(w,w.boost?384:228,dt*step);eat(w);
 if(outside(w)||hits(w.x,w.y,w.r*.8,w))kill(i)}
@@ -356,7 +369,7 @@ const stamps={};
 function stamp(key,size,fn){if(!stamps[key]){const c=canvas2(size,size),g=c.getContext('2d');g.translate(size/2,size/2);fn(g);stamps[key]=c}return stamps[key]}
 function drawWorm(g,w,view){const me=w===G.me,r=w.r,m=r*3,[a,b,c,e]=w.box;if(c<view[0]-m||e<view[1]-m||a>view[2]+m||b>view[3]+m)return;
 const v=me?d:w.look||{},s=SKINS[w.color],cols=s[1],seg=w.seg,n=seg.length,z=G.z,ox=640-G.me.x*z,oy=360-G.me.y*z,seen=p=>p.x>view[0]-m&&p.y>view[1]-m&&p.x<view[2]+m&&p.y<view[3]+m;
-g.setTransform(z,0,0,z,ox,oy);g.lineCap=g.lineJoin='round';if(w.boost){g.strokeStyle='#fff5';g.lineWidth=r*2.8;g.beginPath();g.moveTo(seg[0].x,seg[0].y);for(let i=2;i<n-3;i+=2)g.lineTo(seg[i].x,seg[i].y);g.stroke()}g.strokeStyle='#0005';g.lineWidth=r*2.2;g.beginPath();g.moveTo(seg[0].x+4,seg[0].y+7);for(let i=2;i<n-3;i+=2)g.lineTo(seg[i].x+4,seg[i].y+7);g.stroke();
+g.setTransform(z,0,0,z,ox,oy);g.lineCap=g.lineJoin='round';if(w.boost&&d.fx){g.strokeStyle='#fff5';g.lineWidth=r*2.8;g.beginPath();g.moveTo(seg[0].x,seg[0].y);for(let i=2;i<n-3;i+=2)g.lineTo(seg[i].x,seg[i].y);g.stroke()}g.strokeStyle=d.gfx=='low'?'#0000':'#0005';g.lineWidth=r*2.2;g.beginPath();g.moveTo(seg[0].x+4,seg[0].y+7);for(let i=2;i<n-3;i+=2)g.lineTo(seg[i].x+4,seg[i].y+7);g.stroke();
 const at=i=>{const p=seg[i],u=seg[i>0?i-1:0],q=seg[i<n-1?i+1:i],dx=u.x-q.x,dy=u.y-q.y,l=Math.sqrt(dx*dx+dy*dy)||1,C=dx/l*z,S=dy/l*z;g.setTransform(C,S,-S,C,p.x*z+ox,p.y*z+oy);return i>n-10?r*(.6+(n-i)*.04):r};
 for(let i=n-1;i>=0;i--)if(seen(seg[i])){const q=at(i);g.drawImage(tube(cols[(i/5|0)%cols.length]),-q,-q,q*2,q*2)}
 const type=s[3],pat=v.pat;if(type&&type!='crown'&&type!='shades'&&type!='glow'&&type!='panda'||pat)for(let i=n-6;i>3;i-=type=='fin'?14:5)if(seen(seg[i])){const q=at(i),k=(i/5|0)%2;
@@ -373,8 +386,8 @@ g.strokeStyle='#ff3b30';g.lineWidth=30;g.strokeRect(0,0,ARENA,ARENA);
 around(view[0],view[1],view[2],view[3],f=>{const q=FOODS[f.t].r*1.4;g.drawImage(foodImg[f.t],f.x-q,f.y-q,q*2,q*2)});
 for(const c of G.gold){if(c.x<view[0]-20||c.x>view[2]+20||c.y<view[1]-20||c.y>view[3]+20)continue;g.drawImage(coinImg,c.x-20,c.y-20,40,40)}
 G.ai.forEach(w=>drawWorm(g,w,view));drawWorm(g,me,view);g.setTransform(z,0,0,z,640-me.x*z,360-me.y*z);
-g.font='800 24px sans-serif';g.textAlign='center';g.fillStyle='#ffe85a';G.pops.forEach(p=>g.fillText(p.v,p.x,p.y));
-g.setTransform(1,0,0,1,0,0);minimap(g);}
+g.font='800 24px sans-serif';g.textAlign='center';g.fillStyle='#ffe85a';if(d.fx)G.pops.forEach(p=>g.fillText(p.v,p.x,p.y));
+g.setTransform(1,0,0,1,0,0);if(d.map)minimap(g);}
 const coinImg=sprite(64,(g,m)=>{ball(g,m,m,28,'#ffc61a');g.strokeStyle='#b06d00';g.lineWidth=4;g.beginPath();g.arc(m,m,19,0,7);g.stroke();g.fillStyle='#8a5200';star(g,m,m,12,5,.5);g.fill()});
 function minimap(g){const S=220,x=1040,y=104,k=S/ARENA;g.fillStyle='#04184fcc';g.fillRect(x,y,S,S);g.strokeStyle='#ffc928';g.lineWidth=3;g.strokeRect(x,y,S,S);
 const dot=(w,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x+w.x*k,y+w.y*k,r,0,7);g.fill()};g.fillStyle='#fff';for(const w of G.dots||G.ai){const q=w.n>60?5:3;g.fillRect(x+w.x*k-q/2,y+w.y*k-q/2,q,q)}dot(G.me,6.5,'#3dff4a');
@@ -385,10 +398,10 @@ const line=(name,score,i,me)=>`<div class="${me?'me':''}"><span>${i+1}. ${esc(na
 $('iboard').innerHTML=`<h4>টপ ১০ (মোট ${total})</h4>`+top.map((t,i)=>line(t[0],t[1],i,t[2]==mine)).join('')+(rank>10?'<div>⋯</div>'+line(G.me.name,G.me.score,rank-1,true):'');
 if(G.rank){if(rank==1&&G.rank>1)toast('👑 আপনি এখন ১ নম্বরে!');else if(rank<=10&&G.rank>10)toast('🏆 আপনি টপ ১০-এ এসেছেন!')}G.rank=rank}
 function hud(){if(G.shown!==G.coins){G.shown=G.coins;$('icoin').textContent='🪙 '+G.coins}if(G.t-G.boardAt>400){G.boardAt=G.t;board()}const s=`${G.me.score}|${G.me.n}|${1+Math.floor(G.me.score/500)}`;if(s===G.last)return;G.last=s;const[a,b,c]=s.split('|');$('ihud').innerHTML=`<span>🏆 ${a}</span><span>🐛 ${b}</span>`}
-function loop(t){if(!G)return;const dt=Math.min(.05,(t-(G.t||t))/1000);G.t=t;if(!G.over&&(G.net?G.net.ready:!G.paused)){(G.net?netUpdate:update)(dt);hud()}draw();raf=requestAnimationFrame(loop)}
+function loop(t){if(!G)return;const dt=Math.min(.05,(t-(G.t||t))/1000);G.t=t;if(!G.over&&(G.net?G.net.ready:!G.paused)){G.net?netUpdate(dt):update(dt*d.speed);hud()}draw();raf=requestAnimationFrame(loop)}
 const best=()=>{try{return{score:0,len:0,...JSON.parse(localStorage.getItem('gw_inf'))}}catch(e){return{score:0,len:0}}};
 function card(title,info,buttons){$('icard').innerHTML=`<div class="ipanel"><h2>${title}</h2>${info.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}<div class="ibtns">${buttons.map(([a,t,c])=>`<button class="btn ${c||''}" data-g="${a}">${t}</button>`).join('')}</div></div>`}
-function gameOver(){G.over=true;G.joy=null;const b=best(),s=G.me.score,n=G.me.n;try{localStorage.setItem('gw_inf',JSON.stringify({score:Math.max(b.score,s),len:Math.max(b.len,n)}))}catch(e){}
+function gameOver(){if(d.dmg){const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;z-index:9;background:#f008;pointer-events:none;transition:opacity .6s';stage.append(f);setTimeout(()=>f.style.opacity=0,50);setTimeout(()=>f.remove(),700)}G.over=true;G.joy=null;const b=best(),s=G.me.score,n=G.me.n;try{localStorage.setItem('gw_inf',JSON.stringify({score:Math.max(b.score,s),len:Math.max(b.len,n)}))}catch(e){}
 d.xp+=Math.floor(s/20);d.level+=Math.floor(d.xp/100);d.xp%=100;save();if(d.vib&&navigator.vibrate)navigator.vibrate(200);
 card('GAME OVER',[['Final Score',s],['Final Length',n],['Food Collected',G.count],['Coins',G.coins],['Best Score',Math.max(b.score,s)],['Best Length',Math.max(b.len,n)]],[['restart','🔄 Restart'],['home','🏠 Home','blue']])}
 function pause(){if(!G||G.over)return;save();G.paused=true;G.joy=null;G.keys.clear();G.touches.clear();G.mouse=false;card('PAUSED',[],[['resume','▶ Resume'],['restart','🔄 Restart','blue'],['home','🏠 Home','blue']])}
@@ -399,9 +412,9 @@ function startInfinity(){G?.net?.ws.close();cancelAnimationFrame(raf);$('inf')?.
 el.innerHTML='<canvas width="1280" height="720"></canvas><div id="ihud"></div><div id="iboard"></div><div id="icoin"></div><div id="icard"></div>';stage.append(el);
 const cv=el.querySelector('canvas');G={ctx:cv.getContext('2d',{alpha:false}),grid:Array.from({length:COLS*COLS},()=>[]),total:0,frame:0,hot:[],all:[],gold:[],coins:0,rank:0,boardAt:0,ai:[],pops:[],keys:new Set(),touches:new Set(),mouse:false,count:0,z:1,me:null,joy:null};
 G.me=newWorm(ARENA/2,ARENA/2,d.skin,0,d.name);for(let i=0;i<AI_COUNT;i++)G.ai.push(spawnAI(i));G.all=[G.me,...G.ai];for(let i=0;i<FOOD_COUNT;i++)addFood(newFood());stage.classList.add('playing');for(let i=0;i<COIN_COUNT;i++)G.gold.push({x:rand(60,ARENA-60),y:rand(60,ARENA-60)});
-const stick=e=>{const[x,y]=point(e),j=G.joy;let dx=x-j.x,dy=y-j.y;const l=Math.hypot(dx,dy);if(l>60){j.x=x-dx*60/l;j.y=y-dy*60/l}if(l>8)G.me.want=Math.atan2(dy,dx)};
+const stick=e=>{const[x,y]=point(e),j=G.joy;if(d.control=='touch'){G.me.want=Math.atan2(y-360,x-640);return}let dx=x-j.x,dy=y-j.y;const l=Math.hypot(dx,dy);if(l>60){j.x=x-dx*60/l;j.y=y-dy*60/l}if(l>8)G.me.want=Math.atan2(dy,dx)};
 const start=e=>{const[x,y]=point(e);G.joy={id:e.pointerId,x,y}};
-cv.onpointerdown=e=>{if(!G||G.over||G.paused)return;if(e.pointerType=='mouse'){G.mouse=true;return}cv.setPointerCapture(e.pointerId);G.touches.add(e.pointerId);if(!G.joy)start(e)};
+cv.onpointerdown=e=>{if(!G||G.over||G.paused)return;if(e.pointerType=='mouse'){G.mouse=true;return}cv.setPointerCapture(e.pointerId);G.touches.add(e.pointerId);if(!G.joy){start(e);if(d.control=='touch')stick(e)}};
 cv.onpointermove=e=>{if(!G||G.over||G.paused)return;if(e.pointerType=='mouse'){const[x,y]=point(e);G.me.want=Math.atan2(y-360,x-640)}else if(G.touches.has(e.pointerId)){if(!G.joy)start(e);else if(G.joy.id==e.pointerId)stick(e)}};
 cv.onpointerup=cv.onpointercancel=e=>{if(!G)return;if(e.pointerType=='mouse'){G.mouse=false;return}G.touches.delete(e.pointerId);if(G.joy&&G.joy.id==e.pointerId)G.joy=null};
 el.onclick=e=>{const a=e.target.closest('[data-g]')?.dataset.g;if(!a)return;if(a=='pause')pause();else if(a=='resume'){$('icard').innerHTML='';G.paused=false}else if(a=='restart')startInfinity();else stopInfinity()};
@@ -429,8 +442,73 @@ G.grid.forEach(l=>l.length=0);for(let i=0;i<m.f.length;i+=3)addFood({x:m.f[i],y:
 const[count,coins]=m.me;d.coins+=coins-G.coins;G.coins=coins;G.count=count;
 if(m.top){N.top=m.top;N.rank=m.rank;N.total=m.total;G.dots=[];for(let i=0;i<m.dots.length;i+=3)G.dots.push({x:m.dots[i],y:m.dots[i+1],n:m.dots[i+2]?99:0})}}}}
 function netUpdate(dt){const N=G.net,me=G.me;const kx=(G.keys.has('ArrowRight')||G.keys.has('d'))-(G.keys.has('ArrowLeft')||G.keys.has('a')),ky=(G.keys.has('ArrowDown')||G.keys.has('s'))-(G.keys.has('ArrowUp')||G.keys.has('w'));if(kx||ky)me.want=Math.atan2(ky,kx);
-me.boost=(G.touches.size>1||G.keys.has(' ')||G.mouse)&&me.score>0;move(me,me.boost?384:228,dt);for(const w of G.ai)move(w,w.boost?384:228,dt);
+me.boost=(G.touches.size>1||G.keys.has(' ')||G.mouse||d.auto&&me.score>500)&&me.score>0;move(me,me.boost?384:228,dt);for(const w of G.ai)move(w,w.boost?384:228,dt);
 if(G.t-N.sent>66&&N.ws.readyState==1){N.sent=G.t;N.ws.send(JSON.stringify({a:+me.want.toFixed(3),b:me.boost?1:0}))}}
+// ===== SETTINGS + ACCOUNT =====
+// Firebase Console → Project settings → Web app থেকে এই ৪টি মান বসান (Facebook-এর secret এখানে নয়, Console-এ থাকবে)
+const FIREBASE_CONFIG=window.GW_FIREBASE||{apiKey:'AIzaSyD13b7LhTnWTUc8gNJvpp-0hBBqz_uqz9g',authDomain:'glow-worms.firebaseapp.com',projectId:'glow-worms',appId:'1:806729389301:web:a91759107bdcb0d075e1bc'};
+const SUPPORT_EMAIL='',RATE_URL='',VERSION='1.0.0';
+let stab='acc',ask=null,fb=null,user=null,cloudTimer,loading=false;
+const L=(b,e,h)=>({bn:b,en:e,hi:h})[d.lang]||b;
+const cloudDoc=()=>fb.firestore().collection('saves').doc(user.uid);
+const cloudData=()=>{let best=null;try{best=localStorage.getItem('gw_inf')}catch(e){}return{data:JSON.stringify(d),best,updated:Date.now()}};
+window.cloudSave=()=>{if(!user||loading)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudDoc().set(cloudData()).catch(()=>toast(L('ক্লাউডে সেভ হয়নি','Cloud save failed','क्लाउड सेव नहीं हुआ'))),3000)};
+function useData(o){d={...fresh,...o};save();snowOn=undefined;render()}
+async function pull(){loading=true;try{const s=await cloudDoc().get();if(s.exists){
+if(!localStorage.getItem('gw2_guest'))localStorage.setItem('gw2_guest',JSON.stringify(d));const c=s.data();if(c.best)localStorage.setItem('gw_inf',c.best);loading=false;useData(JSON.parse(c.data))}
+else{loading=false;cloudSave()}}catch(e){toast(L('ক্লাউড ডেটা আনা যায়নি','Could not load cloud data','क्लाउड डेटा नहीं मिला'));user=null;loading=false;fb.auth().signOut()}}
+const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function initAuth(){if(!FIREBASE_CONFIG.apiKey)return;try{if(!window.firebase)for(const n of ['app','auth','firestore'])await load(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}-compat.js`);
+fb=window.firebase;fb.initializeApp(FIREBASE_CONFIG);fb.auth().onAuthStateChanged(async u=>{const fresh_=u&&(!user||user.uid!=u.uid);user=u;if(fresh_)await pull();if(panel=='set')modal()})}catch(e){fb=null}}
+const provider=n=>n=='google'?new fb.auth.GoogleAuthProvider():new fb.auth.FacebookAuthProvider();
+const linked=n=>!!user?.providerData.some(p=>p.providerId==n+'.com');
+// লগইন থাকা অবস্থায় অন্য অ্যাকাউন্ট "link" হয়, তাই UID ও ডেটা একই থাকে
+async function signIn(n){if(!fb)return toast(L('আগে Firebase কনফিগ বসাতে হবে','Add the Firebase config first','पहले Firebase कॉन्फ़िग डालें'));
+try{if(user)await user.linkWithPopup(provider(n));else await fb.auth().signInWithPopup(provider(n));user=fb.auth().currentUser;modal()}
+catch(e){toast(/already-in-use|exists-with-different|already-linked/.test(e.code)?L('এই অ্যাকাউন্ট অন্য প্রোফাইলে যুক্ত। ডেটা অপরিবর্তিত আছে','Account belongs to another profile. Data unchanged','खाता दूसरी प्रोफ़ाइल से जुड़ा है'):L('লগইন হয়নি','Sign-in failed','लॉगिन नहीं हुआ')+' ('+(e.code||'')+')')}}
+async function logout(){try{clearTimeout(cloudTimer);await cloudDoc().set(cloudData());user=null;await fb.auth().signOut();const g=localStorage.getItem('gw2_guest');if(g){localStorage.removeItem('gw2_guest');localStorage.removeItem('gw_inf');useData(JSON.parse(g))}else render()}catch(e){toast(L('সেভ না হওয়ায় লগআউট হয়নি','Not saved, so still signed in','सेव न होने से लॉगआउट नहीं हुआ'))}}
+async function deleteAll(){try{if(user){await user.reauthenticateWithPopup(provider(user.providerData[0].providerId.split('.')[0]));clearTimeout(cloudTimer);const doc=cloudDoc(),u=user;user=null;await doc.delete();await u.delete()}
+['gw2','gw2_guest','gw_inf'].forEach(k=>localStorage.removeItem(k));location.reload()}catch(e){toast(L('মুছতে পারা যায়নি','Could not delete','हटाया नहीं जा सका'))}}
+const info=(t,x)=>{ask={t,x}};
+const TEXTS={privacy:()=>L('খসড়া: গেমের অগ্রগতি আপনার ফোনে থাকে। লগইন করলে নাম, ইমেইল, ছবি ও অগ্রগতি Google Firebase-এ রাখা হয়। অনলাইনে খেললে আপনার নাম ও স্কিন গেম সার্ভারে যায় এবং অন্যরা দেখে।','Draft: progress stays on your device. If you sign in, name, email, photo and progress are stored in Google Firebase. Online play sends your name and skin to the game server, visible to others.','मसौदा: प्रगति आपके फ़ोन में रहती है। लॉगिन करने पर नाम, ईमेल, फ़ोटो और प्रगति Google Firebase में रहती है। ऑनलाइन खेलने पर नाम और स्किन दूसरों को दिखते हैं।'),
+terms:()=>L('খসড়া: ভদ্রভাবে খেলুন, চিটিং করবেন না। গেমের কয়েনের কোনো আসল টাকার মূল্য নেই। গেম যেকোনো সময় পরিবর্তন হতে পারে।','Draft: play fair and do not cheat. Coins have no real money value. The game may change at any time.','मसौदा: ईमानदारी से खेलें। कॉइन का कोई असली मूल्य नहीं। गेम कभी भी बदल सकता है।')};
+function settings(){const tog=(k,n)=>`<div class="row"><span>${n}</span><button class="sw ${d[k]?'on':''}" data-a="s:tog:${k}" aria-pressed="${!!d[k]}">${d[k]?'ON':'OFF'}</button></div>`;
+const pick=(k,n,list)=>`<div class="row"><span>${n}</span><span>${list.map(([v,t])=>`<button class="chip ${d[k]==v?'sel':''}" data-a="s:set:${k}=${v}">${t}</button>`).join('')}</span></div>`;
+const act=(c,n,cls='blue')=>`<button class="btn ${cls}" data-a="s:${c}">${n}</button>`;
+const prov=n=>{const N=n=='google'?'Google':'Facebook';return `<div class="row"><span><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/${n}.svg" alt="" class="pi ${n}">${N} ${linked(n)?'Connected ✅':''}</span>${linked(n)?act('ask:unlink:'+n,'Unlink'):act('login:'+n,user?'Link':L(N+' দিয়ে লগইন','Sign in with '+N,N+' से लॉगिन'))}</div>`};
+const uid=user?user.uid:d.gid||(d.gid=String(1e8+Math.random()*9e8|0),save(),d.gid);
+const account=`<div class="row"><span class="who">${user?.photoURL?`<img src="${esc(user.photoURL)}" referrerpolicy="no-referrer" alt="">`:'<i>👤</i>'}<span><b>${esc(user?.displayName||'Guest Player')}</b><br><small>ID: ${esc(uid)}</small></span></span><span>${act('copy','📋')} ${user?act('ask:logout',L('লগআউট','Logout','लॉगआउट')):''}</span></div>${prov('google')}${prov('facebook')}`;
+const body={acc:account,
+gen:tog('sound',L('🔊 সাউন্ড','🔊 Sound','🔊 ध्वनि'))+tog('music',L('🎵 মিউজিক','🎵 Music','🎵 संगीत'))+tog('vib',L('📳 ভাইব্রেশন','📳 Vibration','📳 कंपन'))+tog('notify',L('🔔 নোটিফিকেশন','🔔 Notifications','🔔 सूचनाएँ'))+pick('gfx',L('🎨 গ্রাফিক্স','🎨 Graphics','🎨 ग्राफ़िक्स'),[['low','Low'],['med','Medium'],['high','High']])+pick('lang',L('🌐 ভাষা','🌐 Language','🌐 भाषा'),[['bn','বাংলা'],['en','English'],['hi','हिन्दी']]),
+play:pick('control',L('🎮 কন্ট্রোল','🎮 Control','🎮 कंट्रोल'),[['joy','Joystick'],['touch','Touch']])+pick('speed',L('⏱ গতি (অফলাইন)','⏱ Speed (offline)','⏱ गति (ऑफ़लाइन)'),[[.8,L('ধীর','Slow','धीमी')],[1,L('স্বাভাবিক','Normal','सामान्य')],[1.2,L('দ্রুত','Fast','तेज़')]])+tog('map',L('🗺 মিনি ম্যাপ','🗺 Mini map','🗺 मिनी मैप'))+tog('fx',L('✨ স্ক্রিন ইফেক্ট','✨ Screen effects','✨ स्क्रीन इफ़ेक्ट'))+tog('dmg',L('💥 ড্যামেজ ইফেক্ট','💥 Damage effects','💥 डैमेज इफ़ेक्ट'))+tog('auto',L('⚡ অটো বুস্ট (পয়েন্ট কাটে)','⚡ Auto boost (costs points)','⚡ ऑटो बूस्ट (अंक कटते हैं)')),
+priv:`<div class="row"><span>${L('অ্যাকাউন্ট নিরাপত্তা ও লিংক','Security & linked accounts','सुरक्षा व लिंक खाते')}</span>${act('tab:acc','›')}</div>`+[['privacy','Privacy Policy'],['terms','Terms of Service']].map(([k,n])=>`<div class="row"><span>${n}</span>${act('text:'+k,'›')}</div>`).join('')+`<div class="row"><span>${L('অ্যাকাউন্ট ডেটা','Account data','खाता डेटा')}</span>${act('data','›')}</div><div class="row"><span>${L('অ্যাকাউন্ট ও ডেটা মুছুন','Delete account & data','खाता व डेटा हटाएँ')}</span>${act('ask:delete','🗑','red')}</div>`,
+more:[['help',L('সাহায্য','Help','मदद')],['mail',L('যোগাযোগ','Contact us','संपर्क')],['about','About Glow Worms'],['rate',L('রেটিং দিন','Rate our game','रेटिंग दें')],['share',L('গেম শেয়ার','Share game','गेम शेयर')],['restore',L('ক্লাউড থেকে রিস্টোর','Restore from cloud','क्लाउड से रिस्टोर')],['cache',L('ক্যাশ পরিষ্কার','Clear cache','कैश साफ़ करें')]].map(([c,n])=>`<div class="row"><span>${n}</span>${act(c,'›')}</div>`).join('')+`<div class="row"><span>Game Version</span><b>${VERSION}</b></div>`};
+const tabs=[['acc','👤',L('অ্যাকাউন্ট','Account','खाता')],['gen','⚙️',L('সাধারণ','General','सामान्य')],['play','🎮',L('গেমপ্লে','Gameplay','गेमप्ले')],['priv','🔒',L('গোপনীয়তা','Privacy','गोपनीयता')],['more','ℹ️',L('অন্যান্য','Other','अन्य')]];
+const yes=L('হ্যাঁ','Yes','हाँ'),no=L('না','No','नहीं');
+return `<div class="pfo"><section class="st" role="dialog"><h2>⚙️ ${L('সেটিংস','Settings','सेटिंग्स')}</h2><button class="st-x" data-a="close" aria-label="Close">✕</button>
+<nav>${tabs.map(([k,i,n])=>`<button class="${stab==k?'sel':''}" data-a="s:tab:${k}">${i} ${n}</button>`).join('')}</nav><div class="st-main">${body[stab]}</div>
+<button class="btn st-ok" data-a="close">✔ ${L('ঠিক আছে','OK','ठीक है')}</button>${ask?`<div class="st-ask"><div><p>${ask.x}</p>${ask.c?act('yes',yes,'red')+' '+act('no',no):act('no','OK')}</div></div>`:''}</section></div>`}
+async function sAct(c,x,y){
+if(c=='tab')stab=x;else if(c=='tog'){d[x]=!d[x];if(x=='notify'&&d.notify&&window.Notification)Notification.requestPermission().catch(()=>{})}
+else if(c=='set'){const[k,v]=x.split('=');d[k]=k=='speed'?+v:v}
+else if(c=='login')return signIn(x);
+else if(c=='copy'){try{await navigator.clipboard.writeText(user?user.uid:d.gid);toast(L('ID কপি হয়েছে','ID copied','ID कॉपी हुआ'))}catch(e){}return}
+else if(c=='ask'){const sure=L('আপনি কি নিশ্চিত?','Are you sure?','क्या आप निश्चित हैं?');
+if(x=='unlink'&&user.providerData.length<2)info('',L('এটিই একমাত্র লগইন, তাই Unlink করা যাবে না','This is your only sign-in, so it cannot be unlinked','यह एकमात्र लॉगिन है'));
+else ask={c:x,arg:y,x:x=='delete'?L('সব অগ্রগতি, কয়েন ও স্কিন স্থায়ীভাবে মুছে যাবে। ','All progress, coins and skins will be erased for good. ','सारी प्रगति स्थायी रूप से मिट जाएगी। ')+sure:sure}}
+else if(c=='yes'){const a=ask;ask=null;if(a.c=='logout')return logout();if(a.c=='delete')return deleteAll();try{await user.unlink(a.arg+'.com');user=fb.auth().currentUser}catch(e){toast('Unlink failed')}}
+else if(c=='no')ask=null;
+else if(c=='text')info('',TEXTS[x]());
+else if(c=='data')info('',`Level ${d.level} · XP ${d.xp} · 🪙 ${d.coins} · Skins ${d.own.filter(k=>k.startsWith('skin')).length+1}<br>${user?L('ক্লাউডে সেভ হয়','Saved to cloud','क्लाउड में सेव'):L('শুধু এই ডিভাইসে','On this device only','केवल इस डिवाइस में')}`);
+else if(c=='help')info('',L('আঙুল টেনে ঘুরুন। দ্বিতীয় আঙুল ছোঁয়ালে বুস্ট হয়, পয়েন্ট কাটে। অন্যের শরীর বা লাল সীমানায় লাগলে খেলা শেষ।','Drag to steer. A second finger boosts and costs points. Hitting another worm or the red border ends the run.','घुमाने के लिए उंगली खींचें। दूसरी उंगली से बूस्ट। दूसरे वर्म या लाल सीमा से टकराने पर खेल खत्म।'));
+else if(c=='about')info('','Glow Worms '+VERSION);
+else if(c=='mail'){if(SUPPORT_EMAIL)location.href='mailto:'+SUPPORT_EMAIL;else info('',L('সাপোর্ট ইমেইল এখনো বসানো হয়নি','Support email not set yet','सपोर्ट ईमेल अभी नहीं डाला गया'))}
+else if(c=='rate'){if(RATE_URL)open(RATE_URL);else info('',L('রেটিং লিংক এখনো বসানো হয়নি','Rating link not set yet','रेटिंग लिंक अभी नहीं डाला गया'))}
+else if(c=='share'){try{if(navigator.share)await navigator.share({title:'Glow Worms',url:location.href});else{await navigator.clipboard.writeText(location.href);toast('Link copied')}}catch(e){}return}
+else if(c=='restore'){if(user)await pull();else info('',L('আগে লগইন করুন','Sign in first','पहले लॉगिन करें'))}
+else if(c=='cache'){try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}Object.keys(previews).forEach(k=>delete previews[k]);toast(L('ক্যাশ পরিষ্কার হয়েছে','Cache cleared','कैश साफ़ हुआ'))}
+save();render()}
+initAuth();
 </script>
 </body>
 </html>
