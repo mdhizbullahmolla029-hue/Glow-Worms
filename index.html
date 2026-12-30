@@ -401,8 +401,8 @@ addEventListener('keydown',e=>{if(!G)return;if(e.key==' ')e.preventDefault();if(
 addEventListener('keyup',e=>G&&G.keys.delete(key(e)));
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 // ===== অনলাইন ম্যাচ =====
-// সার্ভার চালু করার পর তার ঠিকানা এখানে বসান, যেমন 'wss://your-app.onrender.com'
-const SERVER_URL=window.GW_SERVER||'';
+// সার্ভার চালু করার পর তার ঠিকানা এখানে বসান, যেমন 'wss://glow-worms.onrender.com'
+const SERVER_URL=window.GW_SERVER||'wss://glow-worms.onrender.com';
 function connect(){const game=G,ws=new WebSocket(SERVER_URL),N={ws,ready:false,map:new Map(),top:null,sent:0};game.net=N;
 card('ম্যাচ খোঁজা হচ্ছে…',[],[['home','বাতিল','blue']]);
 const fail=()=>{if(G!==game||N.ready)return;ws.close();game.net=null;$('icard').innerHTML='';toast('সার্ভার পাওয়া যায়নি, অফলাইনে খেলছেন')};const timer=setTimeout(fail,45000);
